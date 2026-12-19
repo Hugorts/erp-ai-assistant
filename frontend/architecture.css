@@ -1,0 +1,31 @@
+* {box-sizing:border-box}
+body {margin:0; background:#f7f8f6; color:#142e2c; font:15px/1.53 system-ui,-apple-system,"Segoe UI",sans-serif}
+header {border-bottom:1px solid #dce4df; background:white}
+header div,main {max-width:1260px; margin:auto; padding:0 40px}
+header div {display:flex; align-items:center; gap:11px; height:62px; font-size:17px; font-weight:620; letter-spacing:-.3px}
+header span {font-weight:450; font-size:14px; color:#4b625f; margin-left:auto}
+main {padding-block:30px}
+h1,h2,p {margin:0}
+h1 {margin:5px 0 24px; font-size:clamp(28px,3vw,39px); line-height:1.16; letter-spacing:-1.3px; font-weight:630; text-wrap:balance}
+h2 {font-size:21px; font-weight:610; line-height:1.34; margin:5px 0 6px; letter-spacing:-.5px}
+small,.eyebrow {color:#086253; font-size:12px; font-weight:650; text-transform:uppercase; letter-spacing:1.2px}
+.steps,.paths {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:34px}
+article {background:white; border:1px solid #dce4df; border-radius:12px; position:relative; padding:17px 20px}
+article p,.note,.group span {color:#4b625f}
+.steps article+article:before {content:"→"; position:absolute; left:-28px; top:calc(50% - 15px); color:#117d68; font-size:21px}
+.group {display:flex; align-items:baseline; gap:15px; margin:21px 0 15px}
+.group span,.note {font-size:14px; font-weight:450; letter-spacing:0}
+.paths article {display:flex; align-items:start; flex-direction:column; background:#e9f4ed; border-color:#cdded4}
+.paths p {margin-bottom:15px}
+code {font:13px ui-monospace,Menlo,monospace; color:#075547; margin-top:auto}
+.result {margin:24px 0 17px; display:grid; gap:34px; grid-template-columns:1fr 1.5fr; background:#142f30; color:white; border-radius:12px; padding:20px}
+.result p {color:#dbe8e2}
+.result small {color:#ffc15d}
+.note {max-width:1080px}
+@media (max-width:950px) {
+  header div,main {padding-inline:20px}
+  .steps,.paths,.result {grid-template-columns:1fr; gap:14px}
+  .steps article+article:before,header span {display:none}
+  .group {display:block}
+  .group span {display:block; margin-top:7px}
+}

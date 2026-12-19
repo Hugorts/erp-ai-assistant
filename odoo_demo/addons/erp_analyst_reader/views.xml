@@ -1,0 +1,237 @@
+<odoo>
+  <menuitem id="menu_erp_demo" name="Данные ERP" sequence="1" groups="group_reader"/>
+  <record id="action_customers" model="ir.actions.act_window">
+    <field name="name">Клиенты</field>
+    <field name="path">erp-demo-customers</field>
+    <field name="res_model">res.partner</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('ref', '=like', 'CU-%')]</field>
+  </record>
+  <menuitem id="menu_customers" name="Клиенты" parent="menu_erp_demo" action="action_customers" groups="group_reader"/>
+  <record id="list_customers" model="ir.ui.view">
+    <field name="name">demo.res.partner.list</field>
+    <field name="model">res.partner</field>
+    <field name="priority">999</field>
+    <field name="arch" type="xml">
+        <list create="0" edit="0" delete="0" duplicate="0">
+          <field name="name" string="Клиент" readonly="1"/>
+          <field name="ref" string="Код" readonly="1"/>
+          <field name="city" string="Город" readonly="1"/>
+        </list>
+    </field>
+  </record>
+  <record id="action_list_customers" model="ir.actions.act_window.view">
+    <field name="sequence">1</field>
+    <field name="view_mode">list</field>
+    <field name="view_id" ref="list_customers"/>
+    <field name="act_window_id" ref="action_customers"/>
+  </record>
+  <record id="form_customers" model="ir.ui.view">
+    <field name="name">demo.res.partner.form</field>
+    <field name="model">res.partner</field>
+    <field name="priority">999</field>
+    <field name="arch" type="xml">
+        <form create="0" edit="0" delete="0" duplicate="0">
+          <sheet>
+            <h1>Клиенты</h1>
+            <group>
+              <field name="name" string="Клиент" readonly="1"/>
+              <field name="ref" string="Код" readonly="1"/>
+              <field name="city" string="Город" readonly="1"/>
+            </group>
+          </sheet>
+        </form>
+    </field>
+  </record>
+  <record id="action_form_customers" model="ir.actions.act_window.view">
+    <field name="sequence">2</field>
+    <field name="view_mode">form</field>
+    <field name="view_id" ref="form_customers"/>
+    <field name="act_window_id" ref="action_customers"/>
+  </record>
+  <record id="action_orders" model="ir.actions.act_window">
+    <field name="name">Заказы</field>
+    <field name="path">erp-demo-orders</field>
+    <field name="res_model">sale.order</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('name', '=like', 'SO-%')]</field>
+  </record>
+  <menuitem id="menu_orders" name="Заказы" parent="menu_erp_demo" action="action_orders" groups="group_reader"/>
+  <record id="list_orders" model="ir.ui.view">
+    <field name="name">demo.sale.order.list</field>
+    <field name="model">sale.order</field>
+    <field name="priority">999</field>
+    <field name="arch" type="xml">
+        <list create="0" edit="0" delete="0" duplicate="0">
+          <field name="name" string="Заказ" readonly="1"/>
+          <field name="date_order" string="Дата заказа" readonly="1"/>
+          <field name="partner_id" string="Клиент" readonly="1" options="{'no_open': True}"/>
+          <field name="warehouse_id" string="Склад" readonly="1" options="{'no_open': True}"/>
+          <field name="state" string="Статус Odoo" readonly="1"/>
+          <field name="delivery_status" string="Отгрузка" readonly="1"/>
+          <field name="effective_date" string="Первая отгрузка" readonly="1"/>
+          <field name="amount_total" string="Сумма, ₽" readonly="1"/>
+        </list>
+    </field>
+  </record>
+  <record id="action_list_orders" model="ir.actions.act_window.view">
+    <field name="sequence">1</field>
+    <field name="view_mode">list</field>
+    <field name="view_id" ref="list_orders"/>
+    <field name="act_window_id" ref="action_orders"/>
+  </record>
+  <record id="form_orders" model="ir.ui.view">
+    <field name="name">demo.sale.order.form</field>
+    <field name="model">sale.order</field>
+    <field name="priority">999</field>
+    <field name="arch" type="xml">
+        <form create="0" edit="0" delete="0" duplicate="0">
+          <sheet>
+            <h1>Заказы</h1>
+            <group>
+              <field name="name" string="Заказ" readonly="1"/>
+              <field name="date_order" string="Дата заказа" readonly="1"/>
+              <field name="partner_id" string="Клиент" readonly="1" options="{'no_open': True}"/>
+              <field name="warehouse_id" string="Склад" readonly="1" options="{'no_open': True}"/>
+              <field name="state" string="Статус Odoo" readonly="1"/>
+              <field name="delivery_status" string="Отгрузка" readonly="1"/>
+              <field name="effective_date" string="Первая отгрузка" readonly="1"/>
+              <field name="amount_total" string="Сумма, ₽" readonly="1"/>
+            </group>
+            <field name="order_line" readonly="1">
+              <list create="0" edit="0" delete="0">
+                <field name="product_id" string="Товар" readonly="1" options="{'no_open': True}"/>
+                <field name="product_uom_qty" string="Количество" readonly="1"/>
+                <field name="product_uom_id" string="Ед." readonly="1" options="{'no_open': True}"/>
+                <field name="price_unit" string="Цена, ₽" readonly="1"/>
+                <field name="price_total" string="Сумма, ₽" readonly="1"/>
+              </list>
+            </field>
+          </sheet>
+        </form>
+    </field>
+  </record>
+  <record id="action_form_orders" model="ir.actions.act_window.view">
+    <field name="sequence">2</field>
+    <field name="view_mode">form</field>
+    <field name="view_id" ref="form_orders"/>
+    <field name="act_window_id" ref="action_orders"/>
+  </record>
+  <record id="action_stock" model="ir.actions.act_window">
+    <field name="name">Остатки</field>
+    <field name="path">erp-demo-stock</field>
+    <field name="res_model">stock.quant</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('location_id.usage', '=', 'internal')]</field>
+  </record>
+  <menuitem id="menu_stock" name="Остатки" parent="menu_erp_demo" action="action_stock" groups="group_reader"/>
+  <record id="list_stock" model="ir.ui.view">
+    <field name="name">demo.stock.quant.list</field>
+    <field name="model">stock.quant</field>
+    <field name="priority">999</field>
+    <field name="arch" type="xml">
+        <list create="0" edit="0" delete="0" duplicate="0">
+          <field name="product_id" string="Товар" readonly="1" options="{'no_open': True}"/>
+          <field name="location_id" string="Место хранения" readonly="1" options="{'no_open': True}"/>
+          <field name="quantity" string="На складе" readonly="1"/>
+          <field name="reserved_quantity" string="В резерве" readonly="1"/>
+          <field name="available_quantity" string="Доступно" readonly="1"/>
+          <field name="product_uom_id" string="Ед." readonly="1" options="{'no_open': True}"/>
+        </list>
+    </field>
+  </record>
+  <record id="action_list_stock" model="ir.actions.act_window.view">
+    <field name="sequence">1</field>
+    <field name="view_mode">list</field>
+    <field name="view_id" ref="list_stock"/>
+    <field name="act_window_id" ref="action_stock"/>
+  </record>
+  <record id="form_stock" model="ir.ui.view">
+    <field name="name">demo.stock.quant.form</field>
+    <field name="model">stock.quant</field>
+    <field name="priority">999</field>
+    <field name="arch" type="xml">
+        <form create="0" edit="0" delete="0" duplicate="0">
+          <sheet>
+            <h1>Остатки</h1>
+            <group>
+              <field name="product_id" string="Товар" readonly="1" options="{'no_open': True}"/>
+              <field name="location_id" string="Место хранения" readonly="1" options="{'no_open': True}"/>
+              <field name="quantity" string="На складе" readonly="1"/>
+              <field name="reserved_quantity" string="В резерве" readonly="1"/>
+              <field name="available_quantity" string="Доступно" readonly="1"/>
+              <field name="product_uom_id" string="Ед." readonly="1" options="{'no_open': True}"/>
+            </group>
+          </sheet>
+        </form>
+    </field>
+  </record>
+  <record id="action_form_stock" model="ir.actions.act_window.view">
+    <field name="sequence">2</field>
+    <field name="view_mode">form</field>
+    <field name="view_id" ref="form_stock"/>
+    <field name="act_window_id" ref="action_stock"/>
+  </record>
+  <record id="action_moves" model="ir.actions.act_window">
+    <field name="name">Перемещения</field>
+    <field name="path">erp-demo-moves</field>
+    <field name="res_model">stock.picking</field>
+    <field name="view_mode">list,form</field>
+    <field name="domain">[('state', '=', 'done')]</field>
+  </record>
+  <menuitem id="menu_moves" name="Перемещения" parent="menu_erp_demo" action="action_moves" groups="group_reader"/>
+  <record id="list_moves" model="ir.ui.view">
+    <field name="name">demo.stock.picking.list</field>
+    <field name="model">stock.picking</field>
+    <field name="priority">999</field>
+    <field name="arch" type="xml">
+        <list create="0" edit="0" delete="0" duplicate="0">
+          <field name="name" string="Документ" readonly="1"/>
+          <field name="date_done" string="Выполнено" readonly="1"/>
+          <field name="origin" string="Основание" readonly="1"/>
+          <field name="location_id" string="Откуда" readonly="1" options="{'no_open': True}"/>
+          <field name="location_dest_id" string="Куда" readonly="1" options="{'no_open': True}"/>
+          <field name="state" string="Статус Odoo" readonly="1"/>
+        </list>
+    </field>
+  </record>
+  <record id="action_list_moves" model="ir.actions.act_window.view">
+    <field name="sequence">1</field>
+    <field name="view_mode">list</field>
+    <field name="view_id" ref="list_moves"/>
+    <field name="act_window_id" ref="action_moves"/>
+  </record>
+  <record id="form_moves" model="ir.ui.view">
+    <field name="name">demo.stock.picking.form</field>
+    <field name="model">stock.picking</field>
+    <field name="priority">999</field>
+    <field name="arch" type="xml">
+        <form create="0" edit="0" delete="0" duplicate="0">
+          <sheet>
+            <h1>Перемещения</h1>
+            <group>
+              <field name="name" string="Документ" readonly="1"/>
+              <field name="date_done" string="Выполнено" readonly="1"/>
+              <field name="origin" string="Основание" readonly="1"/>
+              <field name="location_id" string="Откуда" readonly="1" options="{'no_open': True}"/>
+              <field name="location_dest_id" string="Куда" readonly="1" options="{'no_open': True}"/>
+              <field name="state" string="Статус Odoo" readonly="1"/>
+            </group>
+            <field name="move_ids" readonly="1">
+              <list create="0" edit="0" delete="0">
+                <field name="product_id" string="Товар" readonly="1" options="{'no_open': True}"/>
+                <field name="quantity" string="Количество" readonly="1"/>
+                <field name="product_uom" string="Ед." readonly="1" options="{'no_open': True}"/>
+              </list>
+            </field>
+          </sheet>
+        </form>
+    </field>
+  </record>
+  <record id="action_form_moves" model="ir.actions.act_window.view">
+    <field name="sequence">2</field>
+    <field name="view_mode">form</field>
+    <field name="view_id" ref="form_moves"/>
+    <field name="act_window_id" ref="action_moves"/>
+  </record>
+</odoo>

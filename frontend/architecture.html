@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Как устроен ответ · ERP AI Assistant</title>
+  <link rel="icon" href="/static/brand.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/architecture.css">
+</head>
+<body>
+  <header>
+    <div><img src="/static/brand.svg" width="34" height="34" alt=""> ERP AI Assistant <span>Устройство системы</span></div>
+  </header>
+  <main>
+    <p class="eyebrow">Путь запроса · локальная демонстрация</p>
+    <h1>Кто считает продажи и что делает модель?</h1>
+    <div class="steps">
+      <article><small>01 &nbsp; Диалог</small><h2>«А продажи?»</h2><p>Первый вопрос был о заказах «Авроры». Вместе с уточнением браузер передаёт идентификатор диалога.</p></article>
+      <article><small>02 &nbsp; FastAPI</small><h2>Проверка условий</h2><p>Обработчик сохраняет фильтр по клиенту, меняет показатель и проверяет допустимость запроса. При неоднозначности просит уточнить.</p></article>
+      <article><small>03 &nbsp; Правила отчёта</small><h2>Продажа ≠ заказ</h2><p>Дата продажи — дата полной отгрузки. Суммы считают до вычета возвратов. Счёт или факт оплаты сами по себе не подтверждают продажу.</p></article>
+    </div>
+    <h2 class="group">Источники <span>Для отчёта нужен один профиль ERP. Для инструкции — своя база.</span></h2>
+    <div class="paths">
+      <article><small>Быстрый профиль</small><h2>PostgreSQL</h2><p>Изолированная база с синтетическими операциями. Доступ на чтение через отчётные представления.</p><code>Quick · Portable</code></article>
+      <article><small>Полный профиль</small><h2>Odoo 19</h2><p>Демонстрационные записи с проверкой прав. Из отчёта можно перейти в карточку по идентификатору.</p><code>Full · Odoo ORM</code></article>
+      <article><small>Регламенты</small><h2>Локальный поиск</h2><p>Ответ содержит цитату с разделом и версией. Для сравнения заказов и продаж к расчёту добавляется правило из статьи.</p><code>База знаний</code></article>
+    </div>
+    <div class="result">
+      <div><small>04 &nbsp; Вычисление</small><h2>Факты и источники</h2><p>Код рассчитывает показатели. График, таблица и выгрузка относятся к одной выборке.</p></div>
+      <div><small>05 &nbsp; По возможности</small><h2>Пояснение локальной модели</h2><p>Модель выбирает готовые факты по их меткам. Сервер проверяет выбор. Модель не выполняет SQL и не меняет документы ERP.</p></div>
+    </div>
+    <p class="note">Если модель недоступна, расчёт сохраняется. Если недоступен сам источник, приложение сообщает об ошибке, не подменяя данные нулями.</p>
+  </main>
+</body>
+</html>

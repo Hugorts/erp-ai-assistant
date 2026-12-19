@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="referrer" content="no-referrer">
+  <title>ERP AI Assistant</title>
+  <link rel="icon" href="/static/brand.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/workspace.css">
+  <script type="module" src="/static/workspace.js"></script>
+</head>
+<body>
+  <svg class="icons" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M5.5 8H6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3m-9 0 1 13q0 2 2 2h6q2 0 2-2l1-13m-8 4v7m4-7v7"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H9l-5 3v-4a3 3 0 0 1-1-2V7a3 3 0 0 1 3-3Z"/></symbol>
+    <symbol id="i-customers" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1a5 5 0 0 1 5-5h3a5 5 0 0 1 5 5v1M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3.5 5v1"/></symbol>
+    <symbol id="i-orders" viewBox="0 0 24 24"><path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17l-3.5-2-3.5 2-3.5-2L5 21ZM9 8h6m-6 4h5"/></symbol>
+    <symbol id="i-sales" viewBox="0 0 24 24"><path d="M4 3v17h17M8 16v-3m5 3V9m5 7V5"/></symbol>
+    <symbol id="i-stock" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5v4"/></symbol>
+    <symbol id="i-moves" viewBox="0 0 24 24"><path d="M3 7h17m-4-4 4 4-4 4M21 17H4m4-4-4 4 4 4"/></symbol>
+    <symbol id="i-docs" viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 2.5 5v14C6 18 9 18 12 20c3-2 6-2 9.5-1V5C18 4 15 4 12 6Zm0 0v14"/></symbol>
+    <symbol id="i-source" viewBox="0 0 24 24"><path d="M3 6.5 12 2l9 4.5L12 11 3 6.5ZM3 12l9 4.5 9-4.5M3 17.5 12 22l9-4.5"/></symbol>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3.5"/><path d="M4 6v12a8 3.5 0 0 0 16 0V6M4 12a8 3.5 0 0 0 16 0"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 5v5h-5m5 0A8 8 0 0 0 5 8M4 19v-5h5m-5 0a8 8 0 0 0 15 2"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="M5 19 19 5M7 5h12v12"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5Zm-4 9 3 3 5-5"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 10q0-1 1-1h4q1 0 1 1v4q0 1-1 1h-4q-1 0-1-1zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></symbol>
+    <symbol id="i-flow" viewBox="0 0 24 24"><path d="M3 19V5m0 14h18M6 14l4-5 4 2 6-7"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4q0-1-1-1H5q-2 0-2 2v10q0 1 2 1"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 15 16 3l5 5L9 20l-6 1zM13 6l5 5"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15a9 9 0 1 1-11-11 9 9 0 0 0 11 11Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1" fill="currentColor"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M10 9v11"/></symbol>
+    <symbol id="i-compare" viewBox="0 0 24 24"><path d="M3 4v16h18M7 4h13v4H7zm0 8h8v4H7z"/></symbol>
+    <symbol id="i-funnel" viewBox="0 0 24 24"><path d="M4 7h3m4 0h9M4 17h9m4 0h3M7 5h4v4H7zm6 10h4v4h-4z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+  </svg>
+
+  <div id="shell">
+    <aside id="rail" aria-label="Боковая панель">
+      <div class="brand">
+        <img src="/static/brand.svg" width="34" height="34" alt=""> ERP AI Assistant
+        <button id="hideNav" class="icon" aria-label="Закрыть меню"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+      <button id="newChatBtn" class="row"><svg aria-hidden="true"><use href="#i-plus"/></svg>Новый диалог</button>
+      <nav aria-label="Рабочие разделы">
+        <button data-view="chat"><svg aria-hidden="true"><use href="#i-chat"/></svg>Ассистент</button>
+        <button data-view="knowledge"><svg aria-hidden="true"><use href="#i-docs"/></svg>База знаний</button>
+        <button data-view="models"><svg aria-hidden="true"><use href="#i-cpu"/></svg>Модели и сервисы</button>
+      </nav>
+      <div class="recents">
+        <h2 class="eyebrow">Диалоги <span id="historyCount"></span></h2>
+        <div id="history"></div>
+        <p>История хранится в этой вкладке до перезагрузки.</p>
+      </div>
+      <div class="rail-foot">
+        <svg aria-hidden="true"><use href="#i-shield"/></svg>
+        <div><b id="profile">Локальный режим</b><span>ERP только для чтения</span></div>
+      </div>
+    </aside>
+    <main>
+      <header class="topbar">
+        <button id="navBtn" class="icon" aria-controls="rail" aria-label="Меню и история" title="Меню и история"><svg aria-hidden="true"><use href="#i-panel"/></svg></button>
+        <h1 id="pageTitle" tabindex="-1">Ассистент</h1>
+        <button id="clearChatBtn" class="icon" aria-label="Очистить диалог" title="Очистить диалог" hidden><svg aria-hidden="true"><use href="#i-trash"/></svg></button>
+        <button id="connection" title="Состояние сервисов">Подключение…</button>
+        <button id="theme" class="icon" aria-label="Сменить тему"></button>
+        <button id="sourceBtn" class="icon" aria-label="Панель источников" title="Панель источников" aria-controls="sourcePane" hidden><svg aria-hidden="true"><use href="#i-source"/></svg></button>
+      </header>
+      <noscript>Для работы с отчётами включите JavaScript в браузере.</noscript>
+      <div id="notice" class="row warning" hidden><span id="noticeText" role="status"></span><button id="retry" class="subtle">Обновить</button></div>
+      <section id="chat" class="welcome" aria-label="Диалог">
+        <div class="intro">
+          <div class="intro-title">
+            <h2>Что проверим в ERP?</h2>
+            <p>Спросите о продажах, остатках или правилах работы.</p>
+          </div>
+          <svg class="art" viewBox="0 0 194 104" aria-hidden="true">
+            <defs><pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r=".9" fill="currentColor"/></pattern></defs>
+            <rect width="194" height="104" fill="url(#dots)"/>
+            <g stroke="currentColor" stroke-linejoin="round" stroke-width="1.4">
+              <path class="base" d="M13 77 103 34l78 27-88 40z"/>
+              <path class="first" d="M37 68V52l18-8 17 6v17l-18 8z"/>
+              <path class="second" d="M81 63V18L99 10l17 6v46l-18 8z"/>
+              <path class="third" d="M124 68V37l18-8 17 6v32l-18 8z"/>
+              <path fill="none" d="m37 52 17 6 18-8m-18 8v17m27-57 17 6 18-8m-18 8v46m26-33 17 6 18-8m-18 8v32"/>
+            </g>
+          </svg>
+        </div>
+        <div id="timeline" tabindex="0" role="region" aria-label="Ответы">
+          <div id="messages"></div>
+          <div id="waiting" class="measure" role="status" hidden></div>
+        </div>
+        <div class="composer">
+          <div id="errorBox" class="warning" role="alert" hidden></div>
+          <form id="chatForm" autocomplete="off">
+            <label for="messageInput" class="sr">Вопрос ассистенту</label>
+            <textarea id="messageInput" rows="2" placeholder="Например, покажи заказы клиента Аврора" maxlength="1000" aria-describedby="hint counter" spellcheck="false" autocapitalize="off" disabled></textarea>
+            <div class="tools row">
+              <button type="button" id="provider"><svg aria-hidden="true"><use href="#i-cpu"/></svg><span id="modelLabel">Подключение…</span></button>
+              <span id="counter"></span>
+              <button type="submit" class="primary icon" id="sendButton" aria-label="Отправить" title="Отправить" disabled><svg aria-hidden="true"><use href="#i-send"/></svg></button>
+              <button type="button" class="primary icon" id="stop" aria-label="Остановить запрос" title="Остановить запрос" hidden><svg aria-hidden="true"><use href="#i-stop"/></svg></button>
+            </div>
+          </form>
+          <div id="hint"><span>Демо на вымышленных данных</span><span>Enter — отправить · Shift + Enter — перенос</span></div>
+        </div>
+        <div class="starters">
+          <h3>Примеры запросов</h3>
+          <p>Выберите пример, чтобы изменить или отправить его.</p>
+          <div id="examples"></div>
+        </div>
+      </section>
+      <section id="knowledge" class="scene" aria-label="База знаний" hidden></section>
+      <section id="models" class="scene" aria-label="Модели и сервисы" hidden></section>
+    </main>
+    <aside id="sourcePane" aria-label="Проверка ответа" hidden>
+      <header class="topbar">
+        <h2>Источники</h2>
+        <button class="icon" id="closeSources" aria-label="Закрыть источники" title="Закрыть источники"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+      </header>
+      <div id="sources" tabindex="0"></div>
+    </aside>
+  </div>
+  <dialog id="navDialog" class="side" aria-label="Меню и история"></dialog>
+  <dialog id="sourceDialog" class="side right" aria-label="Источники"></dialog>
+  <div id="live" class="sr" role="status"></div>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

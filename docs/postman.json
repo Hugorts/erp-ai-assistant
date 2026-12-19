@@ -1,0 +1,150 @@
+{
+  "info": {
+    "name": "ERP AI Assistant · synthetic local demo",
+    "description": "Offline only. Set session from request 1 locally for steps 2 and 3. Do not share history, credentials or responses. No cloud workspace required.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://127.0.0.1:8097"
+    },
+    {
+      "key": "session",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Ready?",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/health"
+      }
+    },
+    {
+      "name": "AI and evidence state",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v3/status"
+      }
+    },
+    {
+      "name": "1 · Orders by customer",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v3/chat",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"Покажи заказы клиента Аврора\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "2 · Sales in the same conversation",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v3/chat",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"А продажи?\",\n  \"session_id\": \"{{session}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "3 · End the conversation",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base}}/api/v3/chat",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"session_id\": \"{{session}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "4 · Combine metrics and a rule",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v3/chat",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"Почему сумма заказов отличается от объёма продаж?\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "5 · Read an instruction",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/api/v3/chat",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"Как оформить возврат товара?\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "6 · Knowledge catalog",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/api/v3/knowledge"
+      }
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+# Disposable synthetic demo. The database has no network interface.
+services:
+  db:
+    image: postgres:18-bookworm@sha256:e742a2668255221388004f3a42b6150a2103f5054ab3a4a93ae9e4f01e551c35
+    user: postgres
+    entrypoint: ["/bin/sh", "/opt/erp-init.sh"]
+    command: []
+    network_mode: none
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=320m,mode=1777
+    volumes:
+      - pg_socket:/var/run/postgresql
+      - ./database/demo.sql:/opt/erp-seed.sql:ro
+      - ./scripts/init-db.sh:/opt/erp-init.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "psql -X -h /var/run/postgresql -U erp_reader -d erp_demo -Atc 'SELECT 1 FROM erp_api.orders LIMIT 1' | grep -qx 1"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+    stop_grace_period: 30s
+
+  app:
+    build: .
+    environment:
+      ERP_MODE: demo
+      ERP_PORTABLE: "1"
+      OTEL_SDK_DISABLED: "true"
+      ERP_DB_HOST: /var/run/postgresql
+      ERP_DB_NAME: erp_demo
+      ERP_DB_USER: erp_reader
+      ERP_DB_PORT: "5432"
+    volumes:
+      - pg_socket:/var/run/postgresql:ro
+      - api_socket:/opt/assistant/run
+    network_mode: none
+    depends_on:
+      db:
+        condition: service_healthy
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    pids_limit: 96
+    mem_limit: 384m
+
+  loopback:
+    image: python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3
+    user: "10001:10001"
+    command: ["python", "-IB", "/opt/relay.py"]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    pids_limit: 12
+    mem_limit: 64m
+    depends_on:
+      app:
+        condition: service_healthy
+    volumes:
+      - api_socket:/opt/assistant/run:ro
+      - ./scripts/portable_relay.py:/opt/relay.py:ro
+    ports:
+      - "127.0.0.1:${ERP_PORTABLE_PORT:-8097}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-IBc", "import json,urllib.request; assert json.load(urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=3))['status']=='ok'"]
+      interval: 5s
+      timeout: 4s
+      retries: 8
+
+networks:
+  default:
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+      com.docker.network.bridge.enable_icc: "false"
+    ipam:
+      config:
+        - subnet: "${ERP_PORTABLE_SUBNET:-10.252.0.0/28}"
+
+volumes:
+  pg_socket:
+  api_socket:

@@ -1,0 +1,126 @@
+name: erp_analyst19
+x-guard: &guard
+  dev.erp-analyst19.owner: ${ERP19_OWNER:?Use manage.py}
+
+services:
+  db:
+    image: postgres:16@sha256:ca0bd484cb98bf4b24eb1010e73fb3fcbd6714d240fbc1a10eea5b7dbecb641d
+    pull_policy: never
+    user: postgres
+    network_mode: none
+    entrypoint: ["/bin/bash", "/opt/erp/postgres.sh"]
+    labels: *guard
+    environment:
+      POSTGRES_INITDB_ARGS: --auth-local=peer --auth-host=reject
+      POSTGRES_HOST_AUTH_METHOD: reject
+    volumes:
+      - pg:/var/lib/postgresql/data
+      - socket:/var/run/postgresql
+      - ./bootstrap/postgres.sh:/opt/erp/postgres.sh:ro
+      - ./bootstrap/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./bootstrap/pg_hba.conf:/opt/erp/pg_hba.conf:ro
+    healthcheck:
+      test: ["CMD", "psql", "-XAt", "-d", "erp_analyst19", "-c", "select 1"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: ["/tmp:size=48m,mode=1777,noexec,nosuid"]
+    pids_limit: 80
+    mem_limit: 512m
+    cpus: 1.5
+    logging: &logs
+      driver: json-file
+      options: {max-size: "2m", max-file: "2"}
+  web:
+    image: odoo:19.0@sha256:f54272f31d5f77e4146b887efb3761c98480317daf687e4b4b5e76ed8bcc08c5
+    pull_policy: never
+    user: odoo
+    entrypoint: ["python3", "-B", "/opt/erp/launch.py"]
+    command: [serve]
+    labels: *guard
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      default:
+        ipv4_address: 10.211.197.4
+    volumes:
+      - files:/var/lib/odoo
+      - socket:/var/run/postgresql:ro
+      - ./addons:/mnt/extra-addons:ro
+      - ./bootstrap:/opt/erp:ro
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request as u;u.urlopen('http://127.0.0.1:8069/erp-demo/ready',timeout=3)"]
+      interval: 10s
+      start_interval: 2s
+      start_period: 30s
+      timeout: 5s
+      retries: 6
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: ["/tmp:size=160m,mode=1777,nosuid"]
+    pids_limit: 100
+    mem_limit: 1250m
+    cpus: 2
+    logging: *logs
+  # Only this stateless TCP relay has a host port. No access to DB sockets,
+  # credentials or Odoo files. Docker 29 skips port publishing on internal bridges.
+  loopback:
+    image: odoo:19.0@sha256:f54272f31d5f77e4146b887efb3761c98480317daf687e4b4b5e76ed8bcc08c5
+    pull_policy: never
+    user: odoo
+    entrypoint: ["python3", "-IB", "/opt/loopback.py"]
+    labels: *guard
+    depends_on:
+      web:
+        condition: service_healthy
+    networks:
+      default: {}
+      edge:
+        ipv4_address: 10.192.19.3
+        gw_priority: 1
+    ports:
+      - "127.0.0.1:18069:8069"
+    volumes:
+      - ./bootstrap/loopback.py:/opt/loopback.py:ro
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request as u;u.urlopen('http://10.192.19.3:8069/erp-demo/ready',timeout=3)"]
+      interval: 10s
+      start_interval: 2s
+      start_period: 30s
+      timeout: 5s
+      retries: 5
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs: ["/var/lib/odoo:size=1m,noexec", "/mnt/extra-addons:size=1m,noexec"]
+    mem_limit: 96m
+    pids_limit: 20
+    cpus: 0.5
+    logging: *logs
+networks:
+  edge:
+    labels: *guard
+    ipam:
+      config:
+        - subnet: 10.192.19.0/28
+    driver_opts:
+      com.docker.network.bridge.host_binding_ipv4: "127.0.0.1"
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+  default:
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.211.197.0/28
+    labels: *guard
+volumes:
+  pg:
+    labels: *guard
+  socket:
+    labels: *guard
+  files:
+    labels: *guard
