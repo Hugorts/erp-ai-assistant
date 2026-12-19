@@ -1,56 +1,56 @@
-# Как читать и проверять отчёт
+# How to read and verify a report
 
-[Общая схема](architecture.md) · [Интерфейс API](api.md) · [Снимок отчёта](../assets/sales.png)
+[Architecture overview](architecture.md) · [API reference](api.md) · [Report screenshot](../assets/sales.png)
 
-## Три рабочих раздела
+## Three workspace sections
 
-- **Ассистент.** Выбор примера заполняет поле, но не отправляет сообщение. Enter отправляет вопрос, Shift + Enter добавляет строку. Диалог работает в памяти вкладки. «Новый диалог» отделяет контекст, «Очистить диалог» удаляет локальное представление и отправляет удаление серверной сессии. Перезагрузка страницы скрывает историю вкладки, но сама по себе не подтверждает немедленное удаление контекста на сервере.
-- **База знаний.** Поиск по заголовку или категории, состояние индекса, дата и версия. Кнопка цитаты открывает соответствующий раздел и выделяет фрагмент. При изменении версии или отсутствии раздела нужно повторить поиск. Встроенные статьи доступны только для чтения. Для управления локальными дополнениями сервер должен разрешить эти операции; код владельца требуется при каждой записи. Вставляйте только разрешённый синтетический текст.
-- **Модели и сервисы.** Проверка связи, состояние ERP и поиска, профиль запуска, активная модель, измеренная задержка и сведения о последнем ответе. Выбор профиля доступен только на настроенном сервере. Настройка модели меняется для процесса, а не для отдельной вкладки. Режим «Без модели» сохраняет расчёты и поиск. Облачный провайдер не предлагается. Если локальная модель недоступна, панель показывает известную серверу причину и подсказку без вывода журналов или путей к файлам. При неизвестной причине остаётся только состояние «Нет связи».
+- **Assistant (`Ассистент`).** Selecting an example fills the input field without sending the message. Enter sends the question; Shift + Enter inserts a newline. The conversation lives in tab memory. "New conversation" (`Новый диалог`) isolates the context; "Clear conversation" (`Очистить диалог`) removes the local view and requests deletion of the server session. Reloading the page hides the tab history, but does not by itself confirm immediate deletion of the server-side context.
+- **Knowledge base (`База знаний`).** Filter by title or category, with index status, date, and version. Clicking a citation opens the matching section and highlights the excerpt. If the version has changed or the section is missing, repeat the search. Built-in articles are read-only. To manage local add-ons, the server must enable those operations; the owner key is required for every write. Enter only approved synthetic text.
+- **Models and services (`Модели и сервисы`).** Connection check, ERP and search status, runtime profile, active model, measured latency, and metadata for the last response. Profile selection is only available when configured on the server. Model settings apply process-wide rather than per tab. The "No model" (`Без модели`) mode preserves calculations and search. No cloud provider is offered. If the local model is unavailable, the panel shows the server-known reason and a hint without exposing logs or file paths. If the reason is unknown, only the "Offline" (`Нет связи`) status is shown.
 
-Пример Full: «Продажи Авроры за последний квартал» → «А за предыдущий период?» → «Сравни эти периоды» → «Какие заказы повлияли на изменение показателя?» → «Открой самый крупный заказ». Это арифметическое разложение, а не вывод о причинах спроса.
+Full example flow: "Продажи Авроры за последний квартал" ("Aurora sales for the last quarter") → "А за предыдущий период?" ("And for the previous period?") → "Сравни эти периоды" ("Compare these periods") → "Какие заказы повлияли на изменение показателя?" ("Which orders drove the change?") → "Открой самый крупный заказ" ("Open the largest order"). This is an arithmetic breakdown, not an inference about demand drivers.
 
-## Отображение данных
+## Data presentation
 
-| Контекст | Решение |
+| Context | Design decision |
 |---|---|
-| Руководитель сравнивает периоды | Значения и дельта с единицами, столбцы от нуля, строки для сверки. Отсутствие данных не заменяется нулём. |
-| Аналитик проверяет число | «Источники» у конкретного ответа показывают формулу, отборы, период, источник и время получения. Выбор строки раскрывает только связанные с ней объекты через `row_sources`. |
-| Менеджер находит заказ | Из Full можно открыть карточку Odoo в новой вкладке при наличии доступа. В Quick ссылки на Odoo не подставляются. |
-| Склад проверяет наличие | Доступный остаток и резерв разделены. Метры и штуки не рисуются на одной шкале. |
-| Поддержка ищет правило | В комбинированном ответе документ отделён от расчёта. Инструкция доступна даже без модели. |
-| Новый сотрудник начинает работу | Безопасные примеры, явный деморежим, справочник без необходимости знать SQL или имена полей ERP. |
+| Manager comparing periods | Values and deltas with units, bars starting at zero, reconciliation rows. Missing data is never replaced with zero. |
+| Analyst verifying a number | "Sources" (`Источники`) on a specific answer shows the formula, filters, period, source, and retrieval timestamp. Selecting a row reveals only its linked records via `row_sources`. |
+| Rep locating an order | In Full, an Odoo record can be opened in a new tab when access is available. Quick never renders Odoo links. |
+| Warehouse checking stock | Available quantity and reserved stock are separated. Meters and pieces are never plotted on the same axis. |
+| Support looking up a rule | In a combined answer, the document excerpt is separated from the calculation. Instructions remain available even without a model. |
+| New team member onboarding | Safe examples, explicit demo mode, and a reference guide requiring no knowledge of SQL or ERP field names. |
 
-**Один ответ, несколько представлений.** Клиент получает отображаемые строки `rows`, типизированные `analysis.values`, отдельные показатели `kpis` и точки `chart.points`. Временные точки расположены пропорционально интервалам; подпись указывает, что представлены только интервалы с данными. Промежутки без точек не показывают зафиксированные операции. Выбор точки с несколькими документами раскрывает состав группы. У совместного отчёта каждая из двух полос ведёт к строкам, включённым в соответствующий показатель.
+**One response, multiple views.** The client receives display `rows`, typed `analysis.values`, standalone `kpis`, and `chart.points`. Time-series points are spaced proportionally to intervals; the caption states that only intervals with data are shown. Gaps without points do not imply recorded zero-value operations. Selecting a point that aggregates multiple documents expands the group contents. In a combined report, each of the two bars drills down into the rows included in that metric.
 
-Период, группировка и клиент — это новые запросы к серверу в текущем диалоге, а не локальное отсечение части строк. Доступны у последнего подходящего ответа. Сортировка меняет порядок таблицы и CSV, но не хронологию графика. CSV содержит заголовки и все строки с разделителем `;`, десятичной запятой и UTF-8 BOM. У строковых ячеек с формульным префиксом ставится апостроф. Неполные наборы не визуализируются и не экспортируются.
+Period, grouping, and customer controls issue new server requests within the current conversation rather than filtering rows locally. They are available on the latest eligible response. Sorting reorders the table and CSV export, not the chart chronology. CSV export includes headers and all rows using `;` as the delimiter, a decimal comma, and a UTF-8 BOM. String cells starting with a formula prefix are escaped with an apostrophe. Incomplete datasets are neither charted nor exported.
 
-**Разделение полномочий.** Нет произвольного HTML, разметки Markdown, внешних шрифтов, CDN, телеметрии и постоянного хранилища браузера. Все вызовы API в одном модуле, в пределах своего origin и с запретом переадресации. Политика документа — `no-referrer`; в запросе к API явно задан `same-origin`, чтобы Zen передавал правильный Origin. Ссылка ERP сверяется с фиксированным локальным маршрутом модели и ID. Отдельная учётная запись Odoo не передаётся модели. Данные и права ограничены рамками локального демо, не многопользовательской платформы.
+**Separation of concerns.** No arbitrary HTML, Markdown rendering, external fonts, CDNs, telemetry, or persistent browser storage. All API calls live in a single module, stay same-origin, and disallow redirects. The document policy is `no-referrer`; API requests explicitly set `same-origin` so Zen sends the proper `Origin` header. Every ERP link is validated against a fixed local model route and ID. A separate Odoo account is never passed to the model. Data and permissions are scoped to a local demo, not a multi-user platform.
 
-## Навигация и доступность
+## Navigation and accessibility
 
-Сетка ограничивает ширину отчёта, а не таблицы: широкая таблица прокручивается в своей области. На больших экранах панель проверки не перекрывает результат. При ширине менее 1270 px она открывается отдельным диалогом; на ширинах до 930 px так же работает меню. Диалоги закрываются Escape. Заголовки таблицы — кнопки с `aria-sort`. На временном графике работают стрелки, Home, End и Enter; доступно табличное представление. Светлая и тёмная темы, системный шрифт, табличные цифры, контрастный фокус и режим уменьшенного движения не требуют загрузки ресурсов. Ориентиры: [WAI по сложным графикам](https://www.w3.org/WAI/tutorials/images/complex/) и [модальным окнам](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/). Это не заявление о сертификации WCAG.
+The grid constrains the report width rather than the table width: wide tables scroll inside their own container. On large screens, the inspection panel does not overlap the result. Below 1270 px it opens as a separate dialog; at widths up to 930 px the navigation menu behaves the same way. Dialogs close with Escape. Table headers are buttons with `aria-sort`. On the time-series chart, arrow keys, Home, End, and Enter work; a tabular view is also available. Light and dark themes, system fonts, tabular numerals, high-contrast focus outlines, and reduced-motion support require no external assets. References: [WAI tutorial on complex images](https://www.w3.org/WAI/tutorials/images/complex/) and [modal dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/). This is not a claim of WCAG certification.
 
-## Исследование интерфейсов
+## Interface research
 
-Проверка открытых источников 16.12.2026. Сравнивались способы взаимодействия и доступность материалов. Сторонние компоненты, экраны, шрифты или шаблоны не копировались в приложение.
+Public sources reviewed on 2026-12-16. Interaction patterns and licensing terms were compared. No third-party components, screens, fonts, or templates were copied into the application.
 
-| Ориентир | Что применимо | Граница использования |
+| Reference | What applies | Usage boundary |
 |---|---|---|
-| [Odoo 19 Ask AI](https://www.odoo.com/documentation/19.0/applications/productivity/ai.html) | Контекст объекта и переход от вопроса к записи | Отдельный интерфейс, не копия модуля и не обещание встроенного Ask AI в Community. |
-| [Metabase](https://www.metabase.com/docs/latest/questions/visualizations/drill-through) | Переход от точки к фактам вместо второго конструктора отчётов | [AGPL / коммерческая лицензия](https://github.com/metabase/metabase/blob/master/LICENSE.txt). Встраивание не требуется. |
-| [WrenAI](https://github.com/Canner/WrenAI) | Разделение смысла показателя и его изображения | [Условия по компонентам](https://github.com/Canner/WrenAI/blob/main/LICENSE); отдельный движок генерации SQL не нужен. |
-| [Open WebUI](https://docs.openwebui.com/features/workspace/models/) | Рядом с ответом видны модель и источники | [Ограничения брендирования](https://github.com/open-webui/open-webui/blob/main/LICENSE); отдельная оболочка не устанавливается. |
-| [affectUI](https://github.com/flohoeller/affectui) | Видимый статус операций вместо имитации размышлений | Публичный код MIT; [условия Pro](https://www.affectui.com/terms) не распространяются автоматически на все материалы. |
-| [BoardUI](https://www.boardui.com/) | Токены цветов, компактная типографика таблиц | [MIT у бесплатной части, Pro отдельно](https://www.boardui.com/license). Не вводим React ради виджетов. |
-| [HorizonX](https://horizonx.so/explore/category/ui-ux) | Сопоставление плотности экранов | [Ограничения на распространение исходных материалов](https://horizonx.so/terms). Платные макеты не использовались. |
-| [One Design](https://one.design/about) | Локальная обработка и явная граница хранения | Лицензии упомянутых зависимостей не означают разрешение копировать весь продукт. |
-| [Libraries.dev](https://libraries.dev/terms) | Локальные библиотеки эффектов | MIT для опубликованных npm-библиотек, Pro отдельно. Эффекты не добавляют информации в отчёт. |
-| [Inspora](https://www.inspora.design/terms) и [Appllama](https://appllama.io/terms) | Ориентиры для навигации и мобильных последовательностей | Каталоги не дают разрешения распространять чужую графику и снимки как часть проекта. |
+| [Odoo 19 Ask AI](https://www.odoo.com/documentation/19.0/applications/productivity/ai.html) | Object context and stepping from a question to a record | Separate UI; not a copy of the module or a claim of built-in Ask AI in Community. |
+| [Metabase](https://www.metabase.com/docs/latest/questions/visualizations/drill-through) | Drill-through from a data point to facts instead of a second report builder | [AGPL / commercial license](https://github.com/metabase/metabase/blob/master/LICENSE.txt). No embedding needed. |
+| [WrenAI](https://github.com/Canner/WrenAI) | Separating metric semantics from presentation | [Component license terms](https://github.com/Canner/WrenAI/blob/main/LICENSE); a separate SQL generation engine is unnecessary. |
+| [Open WebUI](https://docs.openwebui.com/features/workspace/models/) | Showing the model and sources alongside the answer | [Branding restrictions](https://github.com/open-webui/open-webui/blob/main/LICENSE); no separate shell installed. |
+| [affectUI](https://github.com/flohoeller/affectui) | Visible operation status instead of simulated chain-of-thought | Public code is MIT; [Pro terms](https://www.affectui.com/terms) do not automatically apply to all materials. |
+| [BoardUI](https://www.boardui.com/) | Color tokens and compact table typography | [MIT for free parts, Pro separately](https://www.boardui.com/license). React is not introduced just for widgets. |
+| [HorizonX](https://horizonx.so/explore/category/ui-ux) | Comparing screen density | [Source redistribution restrictions](https://horizonx.so/terms). No paid mockups were used. |
+| [One Design](https://one.design/about) | Local processing and explicit storage boundaries | Licenses of referenced dependencies do not grant permission to copy the whole product. |
+| [Libraries.dev](https://libraries.dev/terms) | Local effects libraries | MIT for published npm libraries, Pro separately. Visual effects add no information to a report. |
+| [Inspora](https://www.inspora.design/terms) and [Appllama](https://appllama.io/terms) | Navigation and mobile-flow references | Catalogs do not grant permission to redistribute third-party graphics or screenshots as part of a project. |
 
-## Проверка на локальном стенде
+## Verification on a local stand
 
-Статические проверки входят в pytest. Сценарий браузера запускается отдельно при наличии Python Playwright и Chromium. Он ожидает запущенную изолированную демонстрацию, выполняет реальные запросы и сбрасывает только созданные им диалоги. Встроенная проверка копирования перехватывает вызов, чтобы не менять буфер компьютера. Сервисам вне локального приложения запрещены запросы из тестовой страницы; переходы в Odoo требуют отдельной авторизованной проверки.
+Static checks run under pytest. The browser suite runs separately when Python Playwright and Chromium are installed. It expects a running isolated demo, issues real requests, and resets only the conversations it created. The built-in clipboard test intercepts the call so it does not modify the host clipboard. Requests from the test page to origins outside the local app are blocked; Odoo navigation requires a separate authenticated check.
 
 ```sh
 python -B -m pytest -q tests/test_workspace_ui.py
@@ -58,4 +58,4 @@ python -B tests/test_workspace_ui_browser.py --profile quick --port 8097
 python -B tests/test_workspace_ui_browser.py --profile full --port 8098
 ```
 
-Порт должен соответствовать фактическому запуску. Для проверки адаптивности используются окна Chromium, а не физические телефоны.
+The port must match the running instance. Responsiveness is tested with Chromium viewports rather than physical phones.

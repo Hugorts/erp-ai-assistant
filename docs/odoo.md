@@ -7,7 +7,7 @@ identically named customers and SKUs do **not** imply identical figures.
 
 ## Start and inspect
 
-Use the repository root, an unprivileged POSIX account, the [application environment](../README.md),
+Use the repository root, an unprivileged POSIX account, the [application environment](../README.en.md),
 and a current local Docker Engine with Compose supporting `gw_priority`. A writable
 parent directory is needed for private state next to the repository. The tested combination was
 Apple Silicon, Docker Desktop Engine 29.6.1 and Compose 5.3.0. Linux, Windows and other image
@@ -33,12 +33,12 @@ architectures are not implied by that test.
 5. Press **Ctrl+C** in the launcher. It stops the services it started itself. To keep Odoo running
    between assistant launches, start the stand explicitly, then pass `--attach`.
 
-**Вход в Odoo на Mac.** Логин: `analyst`. Пароль создаётся при первом запуске и в интерфейс
-ассистента не передаётся. В своём локальном терминале из корня репозитория можно скопировать
-его без вывода на экран: `pbcopy < ../internal/odoo19/viewer.key`. Вставьте в поле пароля
-на [странице входа](http://127.0.0.1:18069/web/login), затем очистите буфер: `pbcopy < /dev/null`.
-Если буфер обмена синхронизируется или сохраняет историю, используйте локальный защищённый
-способ ввода вместо этих команд. Не прикладывайте файлы ключей к отчётам.
+**Odoo login on Mac.** Username: `analyst`. The password is generated on first launch and is never
+passed into the assistant UI. From the repository root in your local terminal, you can copy it
+without printing it: `pbcopy < ../internal/odoo19/viewer.key`. Paste it into the password field on
+the [login page](http://127.0.0.1:18069/web/login), then clear the clipboard: `pbcopy < /dev/null`.
+If your clipboard syncs or keeps history, use a local secure input method instead. Never attach
+key files to reports.
 
 ### Operator commands
 

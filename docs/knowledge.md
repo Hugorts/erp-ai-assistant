@@ -1,113 +1,112 @@
-# Справочник v3: как проверить ответ
+# Knowledge base v3: how to verify an answer
 
-Спроси в чате **«Как оформить возврат товара?»** и открой источник. В статье «Возврат товара от покупателя» выделится раздел про возврат отгруженного товара. Сверь исходную отгрузку, количество и приёмку. Операцию выполняет сотрудник в ERP с нужными правами.
+Ask in chat **"Как оформить возврат товара?"** ("How do I process a product return?") and open the source. In the article "Возврат товара от покупателя" ("Customer return"), the section covering returns of shipped goods is highlighted. Verify the original shipment, quantity, and receipt. The operation itself is performed in the ERP by an authorized user.
 
-**«Почему сумма заказов отличается от объёма продаж?»** запускает сверку документов в ERP. К расчёту добавляется раздел `metrics/orders-vs-sales` из [встроенного справочника](../knowledge_v3/guides.json). Сумма заказов исключает отменённые, отбор идёт по дате заказа. Продажи отражают полную стоимость по дате полной отгрузки, в рублях, без вычета возвратов. Это не поступления денег. Справочник объясняет правило; причины конкретной разницы подтверждают только строки отчёта.
+**"Почему сумма заказов отличается от объёма продаж?"** ("Why does order total differ from sales volume?") runs an ERP document reconciliation and appends section `metrics/orders-vs-sales` from the [built-in knowledge base](../knowledge_v3/guides.json). Order total excludes cancelled orders and filters by order date. Sales reflect the full value by full-shipment date, in rubles, without deducting returns. This is not cash receipts. The guide explains the rule; the cause of any specific discrepancy is confirmed only by the report rows.
 
-**«Как оформить командировку?»** не имеет ответа в учебном корпусе. Успешный пустой поиск возвращает `empty` без цитат. Неисправный индекс даёт отдельную ошибку, а не утверждение, что таких правил нет. В комбинированном запросе ещё можно показать данные ERP с предупреждением об отсутствии справки.
+**"Как оформить командировку?"** ("How do I arrange a business trip?") has no answer in the demo corpus. A successful empty search returns `empty` with no citations. A broken index returns a distinct error rather than claiming no such policy exists. In a combined query, ERP data can still be shown with a warning that the guide is missing.
 
-## Материалы и режимы
+## Content and modes
 
-16 собственных учебных статей, 50 разделов, 7 категорий. Это синтетические правила демонстрационной компании. Формулы не заявлены как универсальные правила Odoo или бухгалтерского учёта. Все числовые примеры внутри статей иллюстративны, не результат текущего запроса. Для порядка операций сверялись с документацией Odoo 19: [контакты](https://www.odoo.com/documentation/19.0/applications/essentials/contacts.html), [предложения](https://www.odoo.com/documentation/19.0/applications/sales/sales/sales_quotations/create_quotations.html), [закупки](https://www.odoo.com/documentation/19.0/applications/inventory_and_mrp/purchase/manage_deals/rfq.html), [резервирование](https://www.odoo.com/documentation/19.0/applications/inventory_and_mrp/inventory/shipping_receiving/reservation_methods/at_confirmation.html), [остатки](https://www.odoo.com/documentation/19.0/applications/inventory_and_mrp/inventory/warehouses_storage/reporting/stock.html), [движения](https://www.odoo.com/documentation/19.0/applications/inventory_and_mrp/inventory/inventory_valuation/operations_valuation.html), [возвраты](https://www.odoo.com/documentation/19.0/applications/sales/sales/products_prices/returns.html).
+16 original training articles, 50 sections, 7 categories. These are synthetic policies for a fictional demo company. Formulas are not claimed to be universal Odoo or accounting rules. All numeric examples inside articles are illustrative, not outputs of the current query. Operational procedures were checked against Odoo 19 documentation: [contacts](https://www.odoo.com/documentation/19.0/applications/essentials/contacts.html), [quotations](https://www.odoo.com/documentation/19.0/applications/sales/sales/sales_quotations/create_quotations.html), [purchases](https://www.odoo.com/documentation/19.0/applications/inventory_and_mrp/purchase/manage_deals/rfq.html), [reservation](https://www.odoo.com/documentation/19.0/applications/inventory_and_mrp/inventory/shipping_receiving/reservation_methods/at_confirmation.html), [stock](https://www.odoo.com/documentation/19.0/applications/inventory_and_mrp/inventory/warehouses_storage/reporting/stock.html), [moves](https://www.odoo.com/documentation/19.0/applications/inventory_and_mrp/inventory/inventory_valuation/operations_valuation.html), and [returns](https://www.odoo.com/documentation/19.0/applications/sales/sales/products_prices/returns.html).
 
-В обычном запуске встроенные статьи доступны только для чтения. Фильтры каталога ищут по названию и категории. Для поиска по полному тексту задай вопрос в чате. Старый маршрут v2 с тремя материалами и `ERP_DOCS_DIR` отдельный: он не является механизмом импорта v3.
+In the default launch mode, built-in articles are read-only. Catalog filters match title and category. To run full-text search, ask a question in chat. The legacy v2 route with three materials and `ERP_DOCS_DIR` is separate; it is not the v3 import mechanism.
 
-### Добавить разрешённую памятку
+### Add an approved note
 
-После установки зависимостей из корня проекта, в отдельном локальном окружении POSIX с PostgreSQL 18 в PATH:
+After installing dependencies from the repository root, in a separate local POSIX environment with PostgreSQL 18 on `PATH`:
 
 ```sh
 python -B scripts/demo.py --library "$(cd .. && pwd -P)/demo-manuals"
 ```
 
-Выбери ранее не использовавшееся имя в частной папке вне репозитория без скрытых компонентов и ссылок. Сценарий запуска создаёт отдельную папку `articles` и рядом с ней закрытый файл `owner.key`; их не следует добавлять в Git, контейнер, скриншоты или журнал. Для Full Local опция `--library` у [scripts/full.py](../scripts/full.py) аналогична. Без неё загрузка дополнений отключена. Значение кода не помещай в чат или текст инструкции.
+Choose a previously unused name inside a private directory outside the repository with no hidden components or symlinks. The launcher creates an `articles` directory and a private `owner.key` file next to it; never commit either to Git or include them in containers, screenshots, or logs. For Full Local, the `--library` option on [scripts/full.py](../scripts/full.py) works the same way. Without it, add-on uploads are disabled. Do not paste the owner key value into chat or documentation.
 
-1. В «Базе знаний» добавь статью «Проверка пломбы», категория «Контроль», текст «Осмотрите голограмму на внешней коробке». Укажи локальный код владельца только в предназначенном для этого поле.
-2. Спроси «Где найти голограмму?». Открой цитату и сверь фрагмент с исходным текстом.
-3. Измени текст на «Осмотрите упаковку и клеймо». Проверь новую версию. Вопрос о голограмме больше не должен находить прежнюю инструкцию. Переиндексация повторно проверяет источники, но не восстанавливает прошлые версии.
-4. Удалять можно только дополнения. Корзины и отката из интерфейса нет. Уже показанные в открытом чате ответы не отзываются. При повторном открытии ссылки на изменившийся раздел проверь версию и повтори запрос.
+1. In the Knowledge base (`База знаний`), add an article titled `"Проверка пломбы"`, category `"Контроль"`, text `"Осмотрите голограмму на внешней коробке"` ("Check the hologram on the outer box"). Enter the local owner key only in the dedicated input field.
+2. Ask `"Где найти голограмму?"` ("Where is the hologram?"). Open the citation and verify the excerpt against the source text.
+3. Update the text to `"Осмотрите упаковку и клеймо"` ("Inspect the packaging and seal"). Check the new version. Asking about the hologram should no longer match the old instruction. Reindexing re-validates sources but does not restore prior versions.
+4. Only add-ons can be deleted. There is no trash bin or UI rollback. Answers already rendered in an open chat are not retracted. When reopening a link to a modified section, check the version and repeat the query.
 
-Доступ рассчитан на **одну доверенную локальную аудиторию**. Читать и искать дополнения могут все, у кого есть доступ к этому интерфейсу. Код отделяет операции владельца от чтения, но не создаёт корпоративных ролей или отдельных пространств. Допустим только проверенный синтетический текст без личных, служебных или клиентских данных.
+Access assumes **a single trusted local audience**. Anyone who can reach this UI can read and search add-ons. The owner key separates write operations from reads, not enterprise roles or isolated tenants. Only vetted synthetic text without personal, internal, or customer data is permitted.
 
-### Контракт и пределы
+### Contract and limits
 
-| Запрос под `/api/v3` | Результат |
+| Request under `/api/v3` | Result |
 |---|---|
-| `GET /knowledge` | Список: `id, title, category, version, date, indexed, editable`. Статус выдаётся после проверки индекса; дата ISO, версия строковая. |
-| `GET /knowledge/{id}` | Метаданные + `sections[{id,title,text}]` и исходный `text` для редактирования дополнения, иначе `null`. |
-| `POST /chat` | Для справки: до трёх цитат `{id,title,section,heading,quote,version}`, ответ из первого фрагмента. Открывать по тройке документ, версия, раздел; `quote` совпадает с текстом раздела. |
-| `POST /knowledge`, `POST /knowledge/{id}/edit` | Только владелец, JSON `{title,category,text}`. Возвращают метаданные сохранённой статьи. |
-| `DELETE /knowledge/{id}`, `POST /reindex` | Только владелец, тело JSON `{}`, успешный ответ 204. |
+| `GET /knowledge` | List of `id, title, category, version, date, indexed, editable`. Status is reported after index verification; date is ISO, version is a string. |
+| `GET /knowledge/{id}` | Metadata + `sections[{id,title,text}]`, and raw `text` for editable add-ons, otherwise `null`. |
+| `POST /chat` | For guide queries: up to three citations `{id,title,section,heading,quote,version}`, answer taken from the first excerpt. Open by document/version/section triple; `quote` matches the section text verbatim. |
+| `POST /knowledge`, `POST /knowledge/{id}/edit` | Owner only, JSON `{title,category,text}`. Returns saved article metadata. |
+| `DELETE /knowledge/{id}`, `POST /reindex` | Owner only, JSON body `{}`, returns 204 on success. |
 
-Все изменения требуют `X-ERP-Owner` и JSON. Лимиты названия, категории и текста: 100, 48 и 5 000 символов. Название и категория однострочные; поля должны содержать буквы. Дубли названий запрещены: при сравнении игнорируются регистр, отличие ё от е и лишние пробелы. Не используются загружаемые файлы, URL, разметка, сценарии и произвольный выбор пути. Строгий валидатор отбрасывает также часть безвредных строк, например со слешем. Фильтр нежелательных маркеров не гарантирует обнаружение всех опасных фраз.
+All mutations require `X-ERP-Owner` and JSON. Limits for title, category, and text are 100, 48, and 5,000 characters. Title and category are single-line; fields must contain letters. Duplicate titles are rejected, ignoring case, `ё`/`е` differences, and extra whitespace. File uploads, URLs, markup, scripts, and arbitrary path selection are disallowed. The strict validator also rejects some benign strings, such as those containing a slash. Filtering unwanted markers does not guarantee detection of all unsafe phrases.
 
-Один абзац разбивается по предложениям и словам до 360 символов на фрагмент. Не более 48 фрагментов на дополнение, 32 дополнений и 384 фрагментов вместе. Общий предел JSON-реестра с метаданными и контрольной суммой составляет 64 КиБ **в байтах**, а не 32 × 5 000 символов. Лимит тела запроса на создание и правку 64 КиБ.
+Each paragraph is split by sentences and words into chunks of up to 360 characters. Maximum 48 chunks per add-on, 32 add-ons, and 384 chunks total. The combined JSON registry limit (including metadata and checksum) is 64 KiB **in bytes**, not 32 × 5,000 characters. The create/edit request body limit is 64 KiB.
 
-| Что случилось | Как поступить |
+| Status | Action |
 |---|---|
-| 403 | Проверить разрешение на управление. Встроенные статьи нельзя изменить даже с кодом. |
-| 404 | Документ удалён либо не найден. Обновить список. |
-| 413, 415, 422 | Сократить текст, проверить формат JSON, обязательные поля, отсутствие разметки и дубликатов. |
-| 503 | Проверить доступность встроенного файла, частные права и целостность хранилища. Не считать старый результат актуальным. |
+| 403 | Check management permissions. Built-in articles cannot be modified even with the owner key. |
+| 404 | The document was deleted or not found. Refresh the list. |
+| 413, 415, 422 | Shorten the text, verify JSON format, required fields, absence of markup, and uniqueness. |
+| 503 | Check built-in file availability, private permissions, and store integrity. Do not treat stale results as current. |
 
-### Устройство и границы доверия
+### Architecture and trust boundaries
 
 ```mermaid
 flowchart LR
-  User[Локальный читатель] --> UI[Интерфейс]
+  User[Local reader] --> UI[Interface]
   UI --> Chat[POST chat]
-  Chat --> Flow[Планировщик и сборка ответа]
-  Flow -->|docs| Search[Поиск]
-  Flow -->|combined| Metric[Расчёт ERP]
-  Flow -->|фиксированный раздел| Rule[Проверенное правило]
-  Rule --> Corpus[16 встроенных статей]
+  Chat --> Flow[Planner and response builder]
+  Flow -->|docs| Search[Search]
+  Flow -->|combined| Metric[ERP calculation]
+  Flow -->|fixed section| Rule[Verified rule]
+  Rule --> Corpus[16 built-in articles]
   Search --> Corpus
-  Search -->|нет встроенного ответа| Local[Изолированный индекс дополнений]
-  Owner[Владелец] --> Manage[Проверка полномочий]
-  Manage --> Validate[Валидация и атомарная замена]
+  Search -->|no built-in match| Local[Isolated add-on index]
+  Owner[Owner] --> Manage[Authorization check]
+  Manage --> Validate[Validation and atomic replace]
   Validate --> Local
-  UI -->|id + версия + раздел| Reader[Просмотр источника]
+  UI -->|id + version + section| Reader[Source viewer]
   Reader --> Corpus
   Reader --> Local
 ```
 
-- [Сервис](../rag/library.py) держит независимые индексы для встроенных статей и дополнений. Обновление перестраивает только небольшой дополнительный слой, сохраняя статистику основного. Категорию можно ограничить до ранжирования: `library.search(question, category="Склад")`. Результат не смешивает оба слоя. Операторские дополнения никогда не переопределяют встроенную формулу.
-- [Хранилище](../rag/library_store.py) проверяет закреплённый SHA-256 встроенного файла. После пересмотра статьи разработчик меняет версию, дату, подтверждает содержание, обновляет контрольную сумму и повторяет тесты. Контрольная сумма не защищает от подмены кода владельцем машины.
-- При запуске через [runtime_state](../scripts/runtime_state.py) `ERP_KB_DIR` указывает на частный каталог статей, `ERP_KB_OWNER_FILE` на отдельный файл вне него. Имена пользовательских статей никогда не становятся путями. Все записи проходят через временный файл 0600 и атомарную замену `manuals-v3.json` в той же папке 0700. Реестр проверяется перед обращением к кэшу, повреждённый или несогласованный снимок не используется.
-- Внутрипроцессная блокировка и неблокирующая блокировка каталога сериализуют изменения. Рассчитано на один серверный процесс. Хранится только текущая версия. Параллельное редактирование из двух вкладок не защищено от перезаписи последним сохранением. Останови приложение перед восстановлением из доверенной копии. При чужом файле или следе незавершённой записи подбери новый чистый каталог, не удаляй неизвестные данные.
-- При редактировании сохраняется случайный `local-…` идентификатор, версия увеличивается, привязка раздела имеет вид `v2-p1`. Прошлый текст не участвует в новом поиске. Это не безопасное стирание уже открытого ответа, оперативной памяти и резервных копий.
-- [Сборщик](../core/flow.py) передаёт в необязательное локальное пояснение только разрешённые факты. Для дополнений действует режим точного цитирования без генерации. Содержание документа не определяет вызовы инструментов. Не считать фильтрацию текста защитой от всех косвенных инструкций: [OWASP Prompt Injection](https://genai.owasp.org/llm2026/llm012026-prompt-injection/).
+- The [library service](../rag/library.py) keeps separate indexes for built-in articles and add-ons. Updating an add-on rebuilds only the small supplemental layer, leaving baseline statistics untouched. Category filtering can happen before ranking: `library.search(question, category="Склад")`. Results never mix the two layers. Operator add-ons never override a built-in formula.
+- The [storage module](../rag/library_store.py) verifies the pinned SHA-256 of the built-in file. When revising an article, the developer bumps the version and date, approves the content, updates the checksum, and reruns the tests. The checksum does not protect against code tampering by the machine owner.
+- When launched through [runtime_state](../scripts/runtime_state.py), `ERP_KB_DIR` points to the private articles directory and `ERP_KB_OWNER_FILE` to a separate file outside it. User article titles never become filesystem paths. All writes go through a `0600` temp file and an atomic replace of `manuals-v3.json` in the same `0700` directory. The registry is verified before hitting the cache; a corrupt or inconsistent snapshot is rejected.
+- An in-process lock and a non-blocking directory lock serialize writes. Designed for a single server process. Only the current version is stored. Concurrent edits from two tabs are not protected against last-write-wins overwrites. Stop the app before restoring from a trusted backup. If you encounter a foreign file or leftover partial write, pick a new clean directory rather than deleting unknown data.
+- Editing preserves the random `local-…` ID, increments the version, and formats section anchors as `v2-p1`. Previous text is excluded from subsequent searches. This is not secure erasure of already-open responses, RAM, or backups.
+- The [response builder](../core/flow.py) passes only approved facts to the optional local explanation step. Add-ons use exact-citation mode with no generation. Document content never decides tool calls. Do not treat text filtering as protection against all indirect prompt injection: see [OWASP Prompt Injection](https://genai.owasp.org/llm2026/llm012026-prompt-injection/).
 
-## Решение: локальный поиск без сервера векторов
+## Design decision: local search without a vector server
 
-[Поисковый модуль](../rag/library_index.py) объединяет лексический BM25 и косинус по разреженным TF-IDF-векторам предметных понятий. Это гибрид двух **разреженных** сигналов с переранжированием по заголовку. Нейронные embeddings, межъязыковой перевод, внешнее хранилище и модель-ранжировщик здесь не используются.
+The [search module](../rag/library_index.py) combines lexical BM25 with cosine similarity over sparse TF-IDF vectors of domain concepts. It is a hybrid of two **sparse** signals with heading reranking. No neural embeddings, cross-lingual translation, external store, or reranker model are used here.
 
-1. Токены нормализуются по NFKC, регистру и ё/е. Используются небольшой двуязычный словарь, префиксы и упрощённые правила окончаний. Цитата не нормализуется.
-2. Гибридный поиск различает действие и его побочное следствие. Например, для снятия резерва нужны и действие, и резерв в заголовке, иначе отмена заказа могла бы попасть в ответ из-за упоминания о снятии резерва в тексте. Пара «факт доставки + меньше товара» приводится к понятию недопоставки. Ожидаемые слова вроде «товар» для операций снятия резерва и частичной отгрузки необязательны. Нужен предмет вопроса. Если хотя бы одно оставшееся понятие отсутствует в разделе и его заголовке, такой раздел не подходит. Пропущенные фильтры не додумываются. Длинные вопросы и синонимы вне словаря могут законно не найти ответа. Словарь также может ошибочно объединить похожие слова.
-3. Отдельно по каждому слою берутся BM25 с k1=1,2 и b=0,75 и TF-IDF с логарифмической частотой, заголовок имеет тройной вес. Итог: 0,20 × нормированный BM25 + 0,50 × cosine + 0,30 × пересечение заголовка и запроса по Жаккару; ещё 0,20 за совпадение ведущего предмета заголовка. Не вероятность. Порог 0,065, затем минимум 80% от лучшего значения, максимум три фрагмента.
-4. Ограниченная линейная проверка подходит для демонстрационного объёма. Редкие опечатки, сложные отрицания, непривычные отраслевые термины и составные условия требуют ручной проверки источника.
+1. Tokens are normalized with NFKC, lowercasing, and `ё` → `е`. A small bilingual dictionary, prefixes, and simplified suffix rules are applied. Quoted text is never normalized.
+2. Hybrid search distinguishes an action from its side effect. For example, releasing a reservation requires both the action and reservation in the heading; otherwise order cancellation could rank on a passing mention of releasing reserved stock. The pair "delivery event + less stock" maps to the short-shipment concept. Generic words like "product" for reservation release or partial shipment are optional. The core topic of the question is required: if any remaining concept is missing from both the section and its heading, that section is excluded. Missing filters are never guessed. Long questions and out-of-vocabulary synonyms may legitimately return no result, and the dictionary can also mistakenly conflate similar words.
+3. Within each layer separately, the module computes BM25 (`k1=1.2`, `b=0.75`) and log-frequency TF-IDF with 3× heading weight. Final score: `0.20 × normalized BM25 + 0.50 × cosine + 0.30 × heading/query Jaccard overlap`, plus `0.20` when the leading heading topic matches. This is not a probability. Threshold `0.065`, then at least 80% of the top score, up to three excerpts.
+4. Bounded linear scanning fits the demo corpus size. Rare typos, complex negations, unfamiliar industry terms, and compound conditions require manual source verification.
 
-**Почему не другой стек?** [Полнотекстовый PostgreSQL](https://www.postgresql.org/docs/18/textsearch-controls.html) и [SQLite FTS5](https://www.sqlite.org/fts5.html) пригодны для большего корпуса, но здесь отдельная схема или файл индекса не нужны. [Sentence Transformers](https://sbert.net/examples/sentence_transformer/applications/semantic-search/README.html) и [гибридный поиск Qdrant](https://qdrant.tech/documentation/search/hybrid-queries/) стоит заново оценить на большем двуязычном корпусе. Они требуют выбора весов либо инфраструктуры. Тест ниже не измеряет работу этих продуктов.
+**Why not another stack?** [PostgreSQL full-text search](https://www.postgresql.org/docs/18/textsearch-controls.html) and [SQLite FTS5](https://www.sqlite.org/fts5.html) fit larger corpora, but no separate schema or index file is needed here. [Sentence Transformers](https://sbert.net/examples/sentence_transformer/applications/semantic-search/README.html) and [Qdrant hybrid queries](https://qdrant.tech/documentation/search/hybrid-queries/) are worth re-evaluating on a larger bilingual corpus, at the cost of weight selection or infrastructure. The benchmark below does not measure those products.
 
-## Как воспроизвести измерение
+## How to reproduce the benchmark
 
 ```sh
 python -B -m pytest -q tests/test_library.py tests/test_library_http.py
 PYTHONPATH=. python -B tests/bench_library.py --repeat 20
 ```
 
-[Разметка](../tests/bench_library_cases.json): 30 вопросов для настройки и 20 для последующей проверки. Для каждого ожидается точный `document/section` на первом месте либо пустой список. [Скрипт](../tests/bench_library.py) использует только встроенный корпус, сверяет каждую ссылку и отдельно измеряет поиск и переиндексацию. Замеры не включают браузер, API, БД или генерацию.
+[Benchmark cases](../tests/bench_library_cases.json): 30 tuning questions and 20 held-out check questions. Each expects an exact `document/section` at rank 1 or an empty list. The [script](../tests/bench_library.py) uses only the built-in corpus, checks every citation link, and times search and reindexing separately. Measurements exclude the browser, API, database, and generation.
 
-| Метод на одинаковых разделах | Настройка, из 30 | Первичная проверка, из 20 | Повтор после исправления, из 20 |
+| Method on the same sections | Tuning, of 30 | Initial check, of 20 | Repeat after fix, of 20 |
 |---|---:|---:|---:|
-| Строгий BM25 с совпадением всех слов | 19 | 9 | 9 |
-| Предыдущий TF-IDF из v2 | 24 | 16 | 16 |
-| Только понятия и косинус | 28 | 17 | 18 |
-| Разреженный гибрид с переранжированием | 30 | 19 | 20 |
+| Strict BM25 requiring all terms | 19 | 9 | 9 |
+| Previous v2 TF-IDF | 24 | 16 | 16 |
+| Concepts and cosine only | 28 | 17 | 18 |
+| Sparse hybrid with reranking | 30 | 19 | 20 |
 
-Первая проверка не нашла «Почему деньги и продажи не совпадают?». После добавления форм глагола «совпадать» материал открывается. Повторный запуск тех же фраз считается регрессией, а не независимой оценкой. Вопросы написаны вместе с демонстрационным корпусом: даже все совпадения на нём не подтверждают точность на произвольных вопросах. Проверяется правильность первого раздела и дословность всех цитат, не полнота интерпретации человеком.
+The initial check missed `"Почему деньги и продажи не совпадают?"` ("Why don't cash and sales match?"). After adding verb forms of "совпадать", the right section appears. Rerunning the same phrases counts as a regression check, not an independent evaluation. The questions were authored alongside the demo corpus: even a perfect score does not confirm accuracy on arbitrary queries. The test checks rank-1 section accuracy and verbatim quotes, not completeness of human interpretation.
 
-**Дополнительная проверка вне исходного набора.** В пяти отдельно предложенных формулировках нашлись четыре пропуска и одна ошибочная рекомендация: на вопрос о снятии резерва поиск предлагал инструкцию об отмене заказа. После правок добавлены [пять проверок через HTTP](../tests/test_library_http.py) и [22 варианта с отрицательными случаями](../tests/test_library.py). Проверь «Как снять резерв с товара?» → «Как освободить резерв», «Как оформить частичную отгрузку товара?» → «Как оформить частичную отгрузку». Повтор на этих вопросах проверяет исправления. Они не добавлялись в исходный набор и не являются новой оценкой точности.
+**Additional out-of-set check.** Five separately proposed phrasings uncovered four misses and one wrong recommendation: asking about releasing a reservation suggested the order-cancellation guide. After fixes, [five HTTP checks](../tests/test_library_http.py) and [22 variants with negative cases](../tests/test_library.py) were added. Verify `"Как снять резерв с товара?"` → "Как освободить резерв" ("How to release a reservation"), `"Как оформить частичную отгрузку товара?"` → "Как оформить частичную отгрузку" ("How to process a partial shipment"). Rerunning those questions verifies the fixes; they were not added to the original benchmark set and do not represent a new accuracy score.
 
-
-**Повтор на соседних формулировках.** Два оборота, «убрать резерв» и «возврат не уменьшает сумму продаж», попадали в отказ. Теперь первый распознаётся как освобождение резерва (не как отмена заказа), второй сохраняет отрицание и проверяется по правилу о валовых продажах. Вопрос о налоге или оплате по карте не упрощается до этого правила. В [регрессионных тестах](../tests/test_library.py) появились пять перефразировок и четыре отрицательных случая. Повтор исходных 50 вопросов дал 30/30 + 20/20; проверена 41 дословная цитата, включая альтернативные результаты. Это проверка конкретной версии справочника, а не гарантия покрытия других формулировок.
+**Follow-up on neighboring phrasings.** Two phrases — `"убрать резерв"` ("remove reservation") and `"возврат не уменьшает сумму продаж"` ("a return does not reduce sales total") — previously missed. The first now resolves to releasing a reservation (not cancelling an order); the second preserves negation and checks against the gross-sales rule. Questions about tax or card payments are not collapsed into that rule. Five paraphrases and four negative cases were added to the [regression tests](../tests/test_library.py). Rerunning the original 50 questions yielded 30/30 + 20/20 and verified 41 verbatim citations, including alternative hits. This checks this specific version of the knowledge base, not arbitrary future phrasing.

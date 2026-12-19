@@ -1,6 +1,6 @@
 # Provenance and third-party components
 
-The 2026 academic prototype informed the interaction contract and history code. This edition uses newly prepared fictional records, concise illustrative manuals and original interface artwork. The screenshots and recordings show synthetic demo data only, including a real training instance of Odoo in the Full profile. No third-party manuals, fonts, model weights, client datasets, visual references or original Git history are bundled. Odoo Community runs in a separate pinned image for Full. No upstream binaries are distributed by this tree; branding denotes interoperability only.
+The 2026 academic prototype informed the interaction contract and history code. This edition uses newly prepared fictional records, concise illustrative manuals and original interface artwork. The screenshots show synthetic demo data only, including a real training instance of Odoo in the Full profile. No third-party manuals, fonts, model weights, client datasets, visual references or original Git history are bundled. Odoo Community runs in a separate pinned image for Full. No upstream binaries are distributed by this tree; branding denotes interoperability only.
 
 **License.** Application code in this repository is licensed under the [MIT License](../LICENSE). The standalone Odoo 19 Community reader add-on (`odoo_demo/addons/erp_analyst_reader`) is licensed under `LGPL-3`. Third-party dependencies retain their own licenses listed below.
 

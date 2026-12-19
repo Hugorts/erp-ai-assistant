@@ -1,13 +1,13 @@
-# Локальная модель: запуск и проверка
+# Local model: setup and verification
 
-**Модель выбирает пояснение, а не рассчитывает показатель.** SQL, доступ к ERP, ссылки, фильтры, история диалога, графики и расчёты остаются у приложения. Для демонстрации нужны только синтетические данные. Quick и Portable не требуют модели.
+**The model selects an explanation; it never calculates a metric.** SQL, ERP access, links, filters, conversation history, charts, and calculations remain in the application. Use only synthetic data for the demo. Quick and Portable do not require a model.
 
-## Full Local на Apple Silicon
+## Full Local on Apple Silicon
 
-Рабочая комбинация: macOS, Apple M5, 16 ГиБ, CPython 3.13, [llama.cpp 0.9.0, b12110](https://github.com/ggml-org/llama.cpp/releases/tag/b12110), Gemma 4 E2B IT Q4_0. Для запуска нужен именно проверенный бинарник Homebrew в указанном ниже месте. Актуальная формула Homebrew может установить **другую** версию. При несовпадении не замещай исполняемый файл ссылкой на другую сборку: оставь LLM выключенной до проверки совместимости.
+Tested setup: macOS, Apple M5, 16 GiB, CPython 3.13, [llama.cpp 0.9.0, b12110](https://github.com/ggml-org/llama.cpp/releases/tag/b12110), Gemma 4 E2B IT Q4_0. Running requires the verified Homebrew binary at the exact path below. The current Homebrew formula may install a **different** version. On a mismatch, do not symlink another build in its place; leave the LLM disabled until compatibility is verified.
 
-1. Установи зависимости из [README](../README.md), активируй окружение и подготовь отдельный экземпляр Odoo из этого репозитория. Следующие команды выполняются в корне проекта.
-2. Проверь локальный бинарник и укажи настоящий путь к уже скачанному доверенному текстовому GGUF. Файл и реестр должны находиться **вне репозитория**. Ниже путь к весам приведён как пример.
+1. Install dependencies from [README.en.md](../README.en.md), activate the environment, and prepare the isolated Odoo instance from this repository. Run the commands below from the repository root.
+2. Check the local binary and point to the real path of an already downloaded, trusted text-only GGUF. Both the weight file and registry must live **outside the repository**. The weight path below is illustrative.
 
 ```sh
 /opt/homebrew/Cellar/llama.cpp/0.9.0/bin/llama-server --version
@@ -21,67 +21,67 @@ python -B -m scripts.model_registry \
 python -B scripts/full.py --model-config "$HOME/erp-models.json"
 ```
 
-3. Открой адрес из терминала. В управлении ИИ дождись состояния `ready`. Задай вопрос **«Почему сумма заказов отличается от объёма продаж?»**. Сравни исходный ответ, строку отчёта, правило в справочнике и отдельное пояснение модели. Отключи модель и повтори вопрос: цифры и источники сохранятся, генерации не будет.
-4. **Ctrl+C** завершает приложение и созданный им процесс модели. Для Full без LLM запусти `python -B scripts/full.py` без флага реестра. Действующий сервер Open WebUI или Osaurus не требуется и не используется.
+3. Open the URL printed in the terminal. In AI controls, wait for status `ready`. Ask **"Почему сумма заказов отличается от объёма продаж?"** ("Why does order total differ from sales volume?"). Compare the base answer, report row, knowledge-base rule, and separate model explanation. Turn the model off and repeat the question: numbers and sources remain identical, with no generation.
+4. **Ctrl+C** stops both the application and the model process it spawned. To run Full without an LLM, invoke `python -B scripts/full.py` without the registry flag. An existing Open WebUI or Osaurus server is neither required nor used.
 
-[Мастер настройки](../scripts/model_registry.py) создаёт новый JSON с правами `0600` и не перезаписывает существующий файл. Для смены списка создай новый файл и перезапусти приложение с ним. Повторяй `--model "id=/absolute/path/file.gguf"` для каждого разрешённого файла. До 16 идентификаторов: строчные латинские буквы и цифры, после первого знака также `.`, `-`, `_`; длина до 48 знаков. Укажи в `--auto` и `--light` два зарегистрированных ID или один и тот же. Структура реестра: `provider` = `llama.cpp`, `models` = объект ID → абсолютный путь, `auto` и `light` = ID. Адрес сервера, команду запуска или секрет через JSON передать нельзя.
+The [registry helper](../scripts/model_registry.py) creates a new JSON file with mode `0600` and refuses to overwrite an existing file. To change the list, create a new file and restart the application with it. Repeat `--model "id=/absolute/path/file.gguf"` for each allowed file. Up to 16 IDs: lowercase ASCII letters and digits, plus `.`, `-`, `_` after the first character; max 48 characters. Set `--auto` and `--light` to two registered IDs or the same one. Schema: `provider` = `llama.cpp`, `models` = map of ID → absolute path, `auto` and `light` = IDs. Server URLs, launch commands, and secrets cannot be passed through JSON.
 
-Не подключай чужие или непроверенные веса: проверка заголовка GGUF не доказывает происхождение и целостность файла. Текущий предел одного файла 8 ГиБ. Проекторы `mmproj`, каталоги, символьные ссылки и файлы внутри checkout не допускаются. Если хотя бы одна запись некорректна, реестр целиком недоступен. Код намеренно не сканирует диск и не скачивает модели.
+Do not attach untrusted or unverified weights: GGUF header checks do not prove provenance or file integrity. Current single-file limit is 8 GiB. `mmproj` projectors, directories, symlinks, and files inside the checkout are rejected. If any entry is invalid, the entire registry is disabled. The code intentionally never scans disk or downloads models.
 
-## Профили и статусы
+## Profiles and statuses
 
-| Профиль | Что меняется | Лимит ответа | Выгрузка после простоя |
+| Profile | Behavior | Response budget | Idle unload |
 |---|---|---:|---:|
-| `auto` | Выбор основной модели по реестру; до двух фактов | 56 токенов, 14 с | 15 мин |
-| `light` | Модель из поля light, только один факт | 32 токена, 6 с | 3 мин |
-| `manual` | Один разрешённый ID по выбору пользователя | 56 токенов, 14 с | 15 мин |
-| `off` | Процесс выгружается, остаётся обычный отчёт | Нет генерации | Сразу |
+| `auto` | Uses the primary model from the registry; up to two facts | 56 tokens, 14 s | 15 min |
+| `light` | Uses the `light` model; one fact only | 32 tokens, 6 s | 3 min |
+| `manual` | One operator-selected allowed ID | 56 tokens, 14 s | 15 min |
+| `off` | Unloads the process; regular report remains | No generation | Immediate |
 
-`auto` не перебирает провайдеров и не меняет модель на каждый вопрос. На проверенном Mac E2B справилась со всеми восемью заданиями по подбору пояснения и в обеих ролях обошлась без переключения весов. Light сокращает ответ и бюджет времени даже при том же ID.
+`auto` does not cycle across providers or switch models per question. On the tested Mac, E2B passed all eight explanation-selection tasks and served both roles without reloading weights. `light` shortens the response and time budget even with the same ID.
 
-[HTTP-контракт](openapi-full.json): `GET /api/v3/status` → `ai`, `POST /api/v3/model` принимает, например, `{"profile":"manual","model":"gemma-4-e2b"}` или `{"profile":"off"}`. Поле `models` содержит только имена из валидного локального реестра, а не обещание, что все веса одновременно помещаются в память. `active` при загрузке обозначает выбранную цель. `latency_ms` — время последнего завершённого потока вывода модели, без времени ERP; до первого ответа значение отсутствует.
+[HTTP contract](openapi-full.json): `GET /api/v3/status` → `ai`, `POST /api/v3/model` accepts e.g. `{"profile":"manual","model":"gemma-4-e2b"}` or `{"profile":"off"}`. The `models` field lists only names from a valid local registry, not a guarantee that all weights fit in memory simultaneously. During loading, `active` shows the selected target. `latency_ms` is the duration of the last completed model output stream excluding ERP time; it is absent before the first response.
 
-| Состояние | Действие |
+| Status | Action |
 |---|---|
-| `off` | Генерация выключена. Если список пуст, проверь способ запуска и реестр. |
-| `loading` | Дождись загрузки, лимит 35 с. Отчёт не ждёт старта модели. |
-| `ready` | Процесс жив и прошёл проверку своего случайного псевдонима на локальном сервере. |
-| `busy` | Единственный слот занят. Второй запрос получает обычный отчёт без очереди LLM. |
-| `offline` | Проверь версию, конфигурацию, свободный порт и память, затем повторно выбери профиль. Выгрузка по простою тоже приводит сюда. |
+| `off` | Generation is disabled. If the list is empty, check launch flags and the registry. |
+| `loading` | Wait for startup (35 s limit). Reports do not block on model startup. |
+| `ready` | The process is alive and passed the check of its random alias on the local server. |
+| `busy` | The single slot is occupied. A second request returns the regular report without queueing on the LLM. |
+| `offline` | Check binary version, config, free port, and memory, then re-select a profile. Idle unload also transitions here. |
 
-Не останавливай незнакомый процесс на занятом порту. Сначала заверши другую **свою** сессию Full Local или стенд измерений обычным Ctrl+C. Нет автоматического повторного запроса после сбоя.
+Do not kill an unfamiliar process occupying the port. First stop any other Full Local session or benchmark run of your own with Ctrl+C. There is no automatic retry after a failure.
 
-## Граница доверия
+## Trust boundary
 
 ```mermaid
 sequenceDiagram
     participant App as ReadPipeline
     participant Gate as Model Gateway
     participant Local as llama-server
-    App->>Gate: Вопрос, ответ, целые проверенные факты
-    Gate->>Gate: Реестр, готовность, лимиты, один слот
-    Gate->>Local: JSON Schema + текст с буквенными метками
-    Local-->>Gate: SSE до stop и DONE
-    Gate->>Gate: Проверить поток, JSON, метки и отсутствие дублей
-    alt Выбор допустим
-        Gate-->>App: Составить текст из исходных фактов
-    else Отмена, ошибка или неподтверждённое поле
-        Gate-->>App: None, без частичного ответа
+    App->>Gate: Question, answer, complete verified facts
+    Gate->>Gate: Registry, readiness, limits, single slot
+    Gate->>Local: JSON Schema + letter-labeled text
+    Local-->>Gate: SSE until stop and DONE
+    Gate->>Gate: Verify stream, JSON, labels, and no duplicates
+    alt Selection valid
+        Gate-->>App: Assemble text from original facts
+    else Cancel, error, or unverified field
+        Gate-->>App: None, no partial output
     end
 ```
 
-- [Сценарий приложения](../core/flow.py) передаёт не более 10 фраз по 500 символов, всего до 2 200, и вопрос до 500 символов. Первая фраза — уже показанный ответ. [Детали отчёта](../core/evidence.py) рассчитываются до обращения к модели: например, доля крупнейшего заказа в сумме, максимум графика, строка с наибольшим расхождением или свободный остаток после резерва. Это поясняет показатель вместо повтора числа с карточки. Строки самой таблицы, ключи подключения, история и документы пользователя не включаются отдельными полями. Для добавленных вручную статей генерация отключена. Если нет дополнительного факта, второй ответ не выдумывается.
-- Если приводить нечего, ответ остаётся без пояснения. Если дополнительный факт ровно один, система показывает его с пометкой «Без генерации» и не вызывает модель. Решением модели считается выбор из двух и более допустимых вариантов.
-- [Шлюз](../core/gateway.py) получает выбор вида `{"focus":"B","also":"A"}` или `{"focus":"B"}` в light. Знак `-` означает отсутствие второго факта. Каждый ID замещается **целой исходной фразой**. Внешний текст, собственные числа, новые ссылки, причины или инструментальные вызовы модели недопустимы. Отбор может оказаться не самым полезным, поэтому оригинал и источники остаются на экране.
-- [Адаптер](../core/gateway_provider.py) создаёт только свой сервер на `127.0.0.1:18088`, с одноразовым ключом через stdin. Один Python-процесс, один экземпляр весов, один запрос. Нет прокси из окружения, редиректов, скачивания, UI движка, инструментов, логирования промптов или облачного резерва. Имена провайдеров регистрируются в коде; новый адаптер должен реализовать `Provider`, пройти проверку приватности и тесты. Реализован только `llama.cpp`. Это защита на уровне приложения, не системная песочница для недоверенного бинарника.
-- Включены контекст 3 072 токена, `mmap` и ленивая загрузка. Для файлов свыше 4 ГиБ — CPU без перепаковки. При повышенном давлении памяти запуск не начинается. Критическое давление, прирост системного swap свыше 256 МиБ относительно старта или стойкое предупреждение macOS прерывают процесс. Отслеживание дискретное: рост между проверками может превысить порог. Сбои измерения приводят к отказу от генерации.
-- Поток читается внутри адаптера: до 96 КиБ SSE, строка до 16 КиБ, проверяются версия движка, ID модели, причина завершения и структура JSON. При отмене прерывается сокет. До проверки ничего не выводится в чат. [Документация закреплённой версии сервера](https://github.com/ggml-org/llama.cpp/blob/cd959bae99ff4bed22bef2604f45241c09bbb8c8/tools/server/README.md) и [ограничения JSON Schema](https://github.com/ggml-org/llama.cpp/blob/master/grammars/README.md).
+- The [application flow](../core/flow.py) passes at most 10 sentences of up to 500 characters (2,200 total) and a question of up to 500 characters. The first sentence is the already-displayed answer. [Report details](../core/evidence.py) are computed before calling the model: for example, the largest order's share of the total, chart peak, largest-discrepancy row, or free stock after reservation. This explains the metric instead of repeating the KPI card. Table rows, connection keys, history, and user documents are never passed as separate fields. Generation is disabled for manually added articles. If there is no extra fact, no second sentence is invented.
+- If there is nothing to cite, the answer omits the explanation. If there is exactly one extra fact, the app displays it labeled "No generation" (`Без генерации`) without invoking the model. Model selection is only used when choosing among two or more valid options.
+- The [gateway](../core/gateway.py) expects a selection like `{"focus":"B","also":"A"}`, or `{"focus":"B"}` in `light`. A dash `-` means no second fact. Each ID is replaced with the **entire original sentence**. External text, invented numbers, new links, causal claims, or tool calls from the model are disallowed. The pick may not always be the most useful one, so the original answer and sources remain visible on screen.
+- The [adapter](../core/gateway_provider.py) spawns only its own server on `127.0.0.1:18088`, passing a one-time key over stdin. One Python process, one weight instance, one in-flight request. No environment proxies, redirects, downloads, engine UI, tools, prompt logging, or cloud fallback. Provider names are registered in code; any new adapter must implement `Provider`, pass privacy review, and pass tests. Only `llama.cpp` is implemented. This is application-level defense, not an OS sandbox for an untrusted binary.
+- Context size is 3,072 tokens with `mmap` and lazy loading. Files over 4 GiB run on CPU without repacking. Startup is refused under elevated memory pressure. Critical pressure, system swap growth over 256 MiB since startup, or a sustained macOS warning terminates the process. Monitoring is discrete: spikes between checks can exceed the threshold. Measurement failures disable generation.
+- The stream is read inside the adapter: up to 96 KiB SSE and 16 KiB per line, verifying engine version, model ID, finish reason, and JSON structure. Cancellation aborts the socket. Nothing is streamed to chat before validation completes. See [pinned server documentation](https://github.com/ggml-org/llama.cpp/blob/cd959bae99ff4bed22bef2604f45241c09bbb8c8/tools/server/README.md) and [JSON Schema constraints](https://github.com/ggml-org/llama.cpp/blob/master/grammars/README.md).
 
-## Как повторить сравнение
+## How to reproduce the comparison
 
-Сначала запусти [сквозную проверку](../scripts/model_workspace.py) на уже открытом Full Local в профиле auto или light с готовой моделью. В активированном окружении выполни `python -B -m scripts.model_workspace --port 8098`, заменив порт при необходимости. Проверка отправляет десять вопросов в шести собственных сеансах, сверяет цифры, ссылки и текст пояснений с целыми фразами отчёта, затем закрывает только эти сеансы.
+First run the [end-to-end check](../scripts/model_workspace.py) against a running Full Local instance in `auto` or `light` profile with a ready model. In the activated environment, run `python -B -m scripts.model_workspace --port 8098`, adjusting the port if needed. It sends ten questions across six dedicated sessions, compares numbers, links, and explanation text against complete report sentences, and closes only those sessions.
 
-Останови Full Local перед отдельным измерением: он занимает тот же порт. Для режима `--with-odoo` оставь отдельно запущенный учебный стенд этого проекта. Все команды работают из корня репозитория. Обе переменные ниже нужны только для отдельных диагностических сценариев; штатный `full.py` задаёт их сам.
+Stop Full Local before running the standalone benchmark: both bind the same port. For `--with-odoo`, keep this project's demo Odoo stand running separately. Run all commands from the repository root. The two env vars below are only for standalone diagnostic scripts; `full.py` sets them automatically.
 
 ```sh
 python -B -m pytest -q tests/test_gateway*.py
@@ -92,25 +92,25 @@ python -B -m scripts.model_benchmark --light --repeat 2 --with-odoo
 python -B -m scripts.model_stress
 ```
 
-[Стенд](../scripts/model_benchmark.py) тестирует 12 русских и 12 английских примеров, генерация при температуре 0. Без `--models` веса загружаются по одному в порядке реестра. Для ограниченной выборки добавь, например, `--cases P05 S01 E01 E04`. У тяжёлых моделей `--abort-slow 3` прекращает измерение после трёх подряд запросов без завершённого потока к концу обычного бюджета. Предохранитель памяти действует независимо. Параметр `--output` принимает новое имя файла JSONL вне репозитория. Это тест модели, а не всей бизнес-логики: P01–P14 проверяют инструмент, период, клиента и план **одновременно**. S01–S02 проверяют выбор SQL из четырёх вариантов, без исполнения. E01–E08 оценивают правильность основного факта и допустимость дополнения. В приложение попал только последний тип задач.
+The [benchmark](../scripts/model_benchmark.py) runs 12 Russian and 12 English cases at temperature 0. Without `--models`, weights load sequentially in registry order. For a subset, pass e.g. `--cases P05 S01 E01 E04`. For heavy models, `--abort-slow 3` stops the run after three consecutive requests fail to finish within the normal budget. The memory guard runs independently. `--output` takes a new JSONL path outside the repository. This tests the model, not the full business logic: P01–P14 check tool, period, customer, and plan **simultaneously**. S01–S02 check choosing SQL out of four options without execution. E01–E08 evaluate primary-fact accuracy and add-on validity. Only the last task type shipped into the application.
 
-### Результаты на одном Mac, не SLA
+### Results on one Mac (not an SLA)
 
-| Модель | Строго / 24 | RU / EN из 12 | План / 14 | SQL / 2 | Пояснение / 8 | Старт, с | Первый токен p50, мс | Ответ p50 / p95, мс | Пик RSS, МиБ |
+| Model | Strict / 24 | RU / EN of 12 | Plan / 14 | SQL / 2 | Explanation / 8 | Startup, s | First token p50, ms | Response p50 / p95, ms | Peak RSS, MiB |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Gemma 4 E4B Q4_0, CPU | 18 | 7 / 11 | 9 | 1 | 8 | 1,09 | 2 590 | 5 010 / 7 161 | 3 344 |
-| Gemma 4 E2B Q4_0 | 17 | 8 / 9 | 8 | 1 | 8 | 1,09 | 135 | 708 / 811 | 1 680 |
-| Ministral 3B Q4_K_M | 14 | 5 / 9 | 6 | 1 | 7 | 1,20 | 274 | 894 / 1 094 | 2 466 |
+| Gemma 4 E4B Q4_0, CPU | 18 | 7 / 11 | 9 | 1 | 8 | 1.09 | 2,590 | 5,010 / 7,161 | 3,344 |
+| Gemma 4 E2B Q4_0 | 17 | 8 / 9 | 8 | 1 | 8 | 1.09 | 135 | 708 / 811 | 1,680 |
+| Ministral 3B Q4_K_M | 14 | 5 / 9 | 6 | 1 | 7 | 1.20 | 274 | 894 / 1,094 | 2,466 |
 
-Старт — от запроса запуска до подтверждённого ID модели, без очистки файлового кеша. Процентили по методу ближайшего ранга, без времени загрузки. RSS — выборочный максимум процесса, не вся объединённая память и не расход GPU. Скорости разных профилей исполнения сравнивают практическую конфигурацию на этой машине, а не качество архитектур на одинаковом ускорителе.
+Startup is measured from launch request to confirmed model ID, without clearing the file cache. Percentiles use nearest-rank excluding load time. RSS is sampled process peak, not total unified memory or GPU usage. Timings across execution profiles compare practical configurations on this machine, not architecture quality on identical hardware.
 
-При одновременных проверках Odoo и PostgreSQL E2B повторила 17/24, все 24 ответа соответствовали схеме. На восьми задачах именно пояснения p50 / p95 составили **456 / 508 мс**. Облегчённый профиль прошёл те же восемь заданий дважды: 16/16, **326 / 436 мс**. Успешны 23/23 параллельных проверок ERP (готовность и проверенное чтение снимка); прирост swap не наблюдался. Запросы к модели в этом тесте размечены заранее, не получены из опрашиваемого снимка. [Тест отказов](../scripts/model_stress.py) проверяет конфликт порта, аутентификацию, конкуренцию, отмену, тайм-аут, аварийное отключение, повторный запуск и выбор профиля.
+Under concurrent Odoo and PostgreSQL checks, E2B repeated 17/24 with all 24 responses valid against the schema. Across the eight explanation tasks specifically, p50 / p95 were **456 / 508 ms**. The `light` profile passed the same eight tasks twice: 16/16 at **326 / 436 ms**. All 23/23 concurrent ERP checks (readiness and verified snapshot reads) succeeded with no swap growth observed. Model prompts in this test were pre-authored rather than derived from the polled snapshot. The [stress test](../scripts/model_stress.py) covers port conflict, authentication, concurrency, cancellation, timeout, abrupt termination, restart, and profile switching.
 
-**Для демонстрации выбирай Gemma 4 E2B Q4_0.** В финальном повторе на закреплённой сборке модель вновь прошла 24/24 проверок структуры и 8/8 проверок пояснений. Под другой фоновой нагрузкой p95 пояснений вырос до 1,42 с (первый замер: ~0,51 с). Auto, Light и явный Manual на E2B прошли по 12/12 бизнес-сценариев Full и 10/10 сверок допустимых фраз. По запросу о возврате при отсутствии отдельного подтверждённого дополнения показана точная цитата без генерации.
+**Choose Gemma 4 E2B Q4_0 for the demo.** In the final rerun on the pinned build, the model again passed 24/24 schema checks and 8/8 explanation checks. Under different background load, explanation p95 rose to 1.42 s (initial run: ~0.51 s). Auto, Light, and explicit Manual on E2B each passed 12/12 Full business scenarios and 10/10 valid-phrase checks. On the return query with no separate verified add-on, the exact citation was shown without generation.
 
-Ручное переключение на Ministral 3B загрузило другой вес, но под этой нагрузкой модель выгрузилась по защите памяти. E4B в режиме CPU выполнила 24/24 запросов, но p95 составил 7,16 с по смешанному набору. В прерванном пилоте Qwen 7B не вернула ни одного завершённого потока на первых восьми аналитических планах. Gemma 12B загрузилась за 18,7 с, первые два запроса израсходовали по 14 с, на третьем сработал предохранитель памяти. Это измерения на одной машине, а не оценка точности этих моделей в других конфигурациях; альтернативные веса не рекомендуются для обычного Full Local.
+Manual switching to Ministral 3B loaded the other weight file, but under this load the memory guard unloaded it. E4B on CPU completed 24/24 requests, with a p95 of 7.16 s across the mixed set. In an aborted pilot, Qwen 7B returned zero completed streams across the first eight analytical plans. Gemma 12B loaded in 18.7 s; the first two requests spent 14 s each, and the memory guard fired on the third. These are single-machine measurements, not accuracy claims for those models in other setups; alternative weights are not recommended for regular Full Local use.
 
-[Проверка всех профилей](../scripts/model_full_profiles.py) запускает собственный Full в режиме `--attach`; для неё нужны уже запущенная учебная Odoo, свободные порты приложения и модели и новый внешний файл для результата. Не запускай её параллельно с другим Full.
+The [profile check](../scripts/model_full_profiles.py) launches its own Full instance in `--attach` mode; it requires an already running demo Odoo stand, free app and model ports, and a new external output file. Do not run it alongside another Full instance.
 
 ```sh
 python -B -m scripts.model_full_profiles \
@@ -118,12 +118,12 @@ python -B -m scripts.model_full_profiles \
   --manual gemma-4-e2b --output "$HOME/erp-profile-check.jsonl"
 ```
 
-Артефакт проверки содержит типы сценариев, результаты и задержки, а не содержимое запросов, отчётов или ключи.
+The output artifact records scenario types, pass/fail outcomes, and latencies — not query contents, reports, or keys.
 
-### Происхождение
+### Provenance
 
-Веса и исполняемые файлы не входят в репозиторий. [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/LICENSE) распространяется по MIT. Карточки исходных семейств: [Gemma 4 E2B](https://huggingface.co/google/gemma-4-E2B-it), [E4B](https://huggingface.co/google/gemma-4-E4B-it), [12B](https://huggingface.co/google/gemma-4-12B-it), [Ministral 3B](https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-GGUF), [Qwen2.5-Coder 7B](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct). Лицензию и контрольную сумму конкретного файла проверь у его поставщика отдельно.
+Weights and binaries are not bundled in the repository. [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/LICENSE) is MIT-licensed. Upstream model cards: [Gemma 4 E2B](https://huggingface.co/google/gemma-4-E2B-it), [E4B](https://huggingface.co/google/gemma-4-E4B-it), [12B](https://huggingface.co/google/gemma-4-12B-it), [Ministral 3B](https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512-GGUF), and [Qwen2.5-Coder 7B](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct). Verify the license and checksum of any specific file separately with its distributor.
 
-## Почему модель остановилась
+## Why the model stopped
 
-Если состояние `offline`, поле `reason` в API различает защитное отключение при нехватке памяти, штатную выгрузку после простоя, сбой старта, нарушение доступности, проблемы реестра или завершившийся процесс. Оно не содержит путей, логов или ключей. В режиме **Авто** только после добровольной выгрузки из-за простоя следующий подходящий аналитический запрос инициирует новую загрузку и ждёт не более пяти секунд её готовности. Если загрузка дольше, текущий отчёт выдаётся без пояснения. При проблеме с памятью, файлом или запуском автоматических повторов нет: освободите ресурсы, проверьте настройки и нажмите «Применить». Ручной и облегчённый профили восстанавливаются по выбору пользователя.
+When status is `offline`, the API `reason` field distinguishes memory-pressure protection, idle unload, startup failure, availability error, registry problems, or process exit. It never contains paths, logs, or keys. In **Auto** mode, only after a voluntary idle unload will the next eligible analytical query trigger a reload, waiting at most five seconds for readiness. If loading takes longer, the current report is returned without an explanation. After a memory, file, or startup error, there are no automatic retries: free resources, check settings, and click Apply (`Применить`). Manual and light profiles recover only when re-selected by the user.
